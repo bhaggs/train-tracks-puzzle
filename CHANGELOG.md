@@ -4,6 +4,8 @@ What changed for players in each version of Train Tracks Puzzle.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-27
+
 ### Added
 
 - Train Tracks Puzzle for CrossPoint readers with a touch screen
