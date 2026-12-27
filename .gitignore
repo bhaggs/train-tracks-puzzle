@@ -1,0 +1,4 @@
+.tools/
+build/
+tests/fixtures/
+.DS_Store

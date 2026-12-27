@@ -1,0 +1,27 @@
+button 16,668 220x54 | Check
+button 244,668 220x54 | Hint
+button 366,12 98x40 | Menu
+button 244,730 220x54 | Redo
+button 16,730 220x54 | Undo
+text 18,171 14x34 | 1
+text 375,114 14x34 | 2
+text 425,114 14x34 | 2
+text 18,321 14x34 | 2
+text 18,521 14x34 | 2
+text 175,114 14x34 | 3
+text 325,114 14x34 | 3
+text 275,114 14x34 | 4
+text 18,221 14x34 | 4
+text 18,271 14x34 | 4
+text 18,371 14x34 | 4
+text 125,114 14x34 | 5
+text 225,114 14x34 | 5
+text 18,421 14x34 | 6
+text 75,114 14x34 | 7
+text 18,471 14x34 | 8
+text 91,678 69x34 | Check
+text 330,678 48x34 | Hint
+text 382,15 66x34 | Menu
+text 324,740 59x34 | Redo
+text 16,16 136x34 | Train Tracks
+text 94,740 63x34 | Undo

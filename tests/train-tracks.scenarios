@@ -1,0 +1,49 @@
+# The screens, on a touch board. fixtures/ is written by tests/make_fixtures.cpp.
+app = app
+board = touch
+sizes = 480x800 552x768 800x480
+
+walk pick fs=fixtures/new expect="Play Puzzle" :
+walk pick-hard fs=fixtures/new expect="Play Puzzle" : @Hard
+walk no-bank fs=empty expect="No puzzles found" :
+walk play-easy fs=fixtures/new expect="Undo" : @"Play Puzzle"
+walk menu fs=fixtures/hard expect="Continue" :
+walk hard fs=fixtures/hard expect="Undo" : @Continue
+walk torn-save fs=fixtures/torn expect="Continue" :
+walk check fs=fixtures/hard expect="Nothing wrong so far" : @Continue @Check
+walk hint fs=fixtures/hard expect="1 hint used" : @Continue @Hint
+walk last fs=fixtures/last expect="Undo" : @Continue
+walk last-hint fs=fixtures/last expect="Last move is yours" : @Continue @Hint
+walk back fs=fixtures/hard expect="Continue" : @Continue b
+walk menu-button fs=fixtures/hard expect="Continue" : @Continue @Menu
+walk replace-back fs=fixtures/hard expect="Continue" : @"New Puzzle" @Menu
+walk hold fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue T438,505
+check "Could not save to the card" is missing
+walk hold-undone fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue T438,505 @Undo
+walk undecided fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue t438,505 t438,505
+walk wrong fs=fixtures/hard sizes=480x800 expect="1 wrong" : @Continue t358,425 @Check
+walk over fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue t358,184
+walk over-a4 fs=fixtures/hard sizes=552x768 expect="Undo" : @Continue t395,145
+walk solved fs=fixtures/last sizes=480x800 expect="Clean Win" : @Continue t86,203
+walk after-solve fs=fixtures/last sizes=480x800 expect="Play Puzzle" : @Continue t86,203 @"New Puzzle"
+walk replace fs=fixtures/hard expect="Play Puzzle" : @"New Puzzle"
+walk fresh-hard-hint fs=fixtures/new expect="1 hint used" : @Hard @"Play Puzzle" @Hint
+walk leave fs=fixtures/new expect="Play Puzzle" : b
+walk marks-easy fs=fixtures/marks-easy expect="Undo" : @Continue
+walk marks-hard fs=fixtures/marks-hard expect="Undo" : @Continue
+walk ten fs=fixtures/ten expect="10" : @Continue
+walk help-1 fs=fixtures/new expect="Connect the stations" : @"How to Play"
+walk help-2 fs=fixtures/new expect="Hold to clear" : @"How to Play" @Next
+walk help-3 fs=fixtures/new expect="to cross out" : @"How to Play" @Next @Next
+walk help-4 fs=fixtures/new expect="Shaded number" : @"How to Play" @Next @Next @Next
+walk help-previous fs=fixtures/new expect="Connect the stations" : @"How to Play" @Next @Previous
+walk help-done fs=fixtures/new expect="Play Puzzle" : @"How to Play" @Next @Next @Next @"Got It"
+walk help-menu fs=fixtures/hard expect="Continue" : @"How to Play" @Next @Menu
+walk help-back fs=fixtures/hard expect="Continue" : @"How to Play" b
+walk long-result fs=fixtures/last-hard sizes=480x800 expect="10:12:34, 12 hints, 13 checks" : @Continue t77,184
+walk long-result-a4 fs=fixtures/last-hard sizes=552x768 expect="10:12:34, 12 hints, 13 checks" : @Continue t79,144
+walk longest-message fs=fixtures/hard sizes=552x768 expect="Nothing wrong so far" : @Continue @Check
+# The README's pictures.
+walk readme-new fs=fixtures/readme-new sizes=480x800 expect="Play Puzzle" :
+walk readme-play fs=fixtures/readme-part sizes=480x800 expect="Undo" : @Continue
+walk readme-won fs=fixtures/readme-last sizes=480x800 expect="Clean Win" : @Continue t281,536

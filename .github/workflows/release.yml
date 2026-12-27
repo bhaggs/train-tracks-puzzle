@@ -1,0 +1,39 @@
+# Publishes a GitHub release when a version tag is pushed. scripts/release.sh
+# makes the tag, whose message becomes the notes. A tag such as v1.2.3-rc.1 is
+# published as a pre-release. Plugin Hub finds releases by itself and skips
+# pre-releases.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No cache: a release is built with freshly downloaded tools.
+      - run: scripts/bootstrap.sh
+      - run: make -j4 test
+      - name: Check that the committed plugin is this version, built from this code
+        run: make check-release TAG="$GITHUB_REF_NAME"
+      - run: make zip
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The checkout can leave out the tag's message.
+          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          case "$GITHUB_REF_NAME" in
+            *-*) kind=--prerelease ;;
+            *) kind=--latest ;;
+          esac
+          gh release create "$GITHUB_REF_NAME" build/train-tracks-puzzle.zip \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --notes-from-tag "$kind" \
+            --title "Train Tracks Puzzle ${GITHUB_REF_NAME#v}"

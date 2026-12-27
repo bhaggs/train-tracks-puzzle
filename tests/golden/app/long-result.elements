@@ -1,0 +1,27 @@
+button 366,12 98x40 | Menu
+button 16,730 448x54 | New Puzzle
+text 18,526 14x34 | 1
+text 95,616 323x34 | 10:12:34, 12 hints, 13 checks
+text 70,114 14x34 | 2
+text 110,114 14x34 | 2
+text 430,114 14x34 | 2
+text 18,246 14x34 | 2
+text 18,406 14x34 | 2
+text 390,114 14x34 | 3
+text 18,366 14x34 | 3
+text 350,114 14x34 | 4
+text 18,286 14x34 | 4
+text 18,326 14x34 | 5
+text 150,114 14x34 | 6
+text 190,114 14x34 | 6
+text 230,114 14x34 | 6
+text 310,114 14x34 | 6
+text 18,166 14x34 | 6
+text 18,446 14x34 | 6
+text 270,114 14x34 | 7
+text 18,206 14x34 | 7
+text 18,486 14x34 | 8
+text 382,15 66x34 | Menu
+text 175,740 129x34 | New Puzzle
+text 168,578 177x34 | Track Complete
+text 16,16 136x34 | Train Tracks

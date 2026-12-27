@@ -1,0 +1,11 @@
+button 16,668 144x54 | Easy
+button 320,668 144x54 | Hard
+button 298,12 166x40 | How to Play
+button 168,668 144x54 | Medium
+button 16,730 448x54 | Play Puzzle
+text 63,678 50x34 | Easy
+text 364,678 56x34 | Hard
+text 314,15 134x34 | How to Play
+text 193,678 94x34 | Medium
+text 178,740 124x34 | Play Puzzle
+text 16,16 136x34 | Train Tracks

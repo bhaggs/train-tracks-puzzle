@@ -1,0 +1,20 @@
+button 366,12 98x40 | Menu
+button 244,730 220x54 | Next
+button 16,730 220x54 | Previous
+text 73,479 14x34 | 0
+text 137,223 14x34 | 1
+text 329,223 14x34 | 1
+text 201,223 14x34 | 2
+text 73,287 14x34 | 2
+text 73,415 14x34 | 2
+text 265,223 14x34 | 3
+text 73,351 14x34 | 3
+text 208,688 63x34 | 3 of 4
+text 149,135 181x34 | Hold empty box
+text 16,16 134x34 | How to Play
+text 382,15 66x34 | Menu
+text 327,740 54x34 | Next
+text 76,740 99x34 | Previous
+text 130,543 219x34 | Tap again to mark ?
+text 145,577 189x34 | as possible track
+text 172,169 136x34 | to cross out

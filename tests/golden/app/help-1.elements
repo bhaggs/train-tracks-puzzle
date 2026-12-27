@@ -1,0 +1,21 @@
+button 366,12 98x40 | Menu
+button 244,730 220x54 | Next
+button 16,730 220x54 | Previous
+text 73,479 14x34 | 0
+text 137,223 14x34 | 1
+text 329,223 14x34 | 1
+text 208,688 63x34 | 1 of 4
+text 201,223 14x34 | 2
+text 73,287 14x34 | 2
+text 73,415 14x34 | 2
+text 265,223 14x34 | 3
+text 73,351 14x34 | 3
+text 122,101 236x34 | Connect the stations
+text 16,16 134x34 | How to Play
+text 382,15 66x34 | Menu
+text 327,740 54x34 | Next
+text 101,543 277x34 | Numbers indicate tracks
+text 76,740 99x34 | Previous
+text 161,169 157x34 | of train tracks
+text 134,577 211x34 | per column or row
+text 118,135 244x34 | with a continuous set

@@ -1,0 +1,3 @@
+[submodule "third_party/dessen"]
+	path = third_party/dessen
+	url = https://github.com/Free-Ink/dessen

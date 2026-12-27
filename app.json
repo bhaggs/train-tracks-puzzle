@@ -1,0 +1,11 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Free-Ink/dessen-cli/main/schemas/app.schema.json",
+  "name": "train-tracks-puzzle",
+  "title": "Train Tracks Puzzle",
+  "description": "A logic puzzle game: lay the line from station to station. Needs a touch screen and Dessen.",
+  "author": "Bryan Haggerty",
+  "version": "1.0.0",
+  "requires": ["touch"],
+  "compatibility": { "firmware_family": ["crosspoint"], "plugin_api_min": 1 },
+  "files": ["manifest.json", "device.json", "app.bin", "puzzles.bin", "README.md", "DETAILS.md"]
+}

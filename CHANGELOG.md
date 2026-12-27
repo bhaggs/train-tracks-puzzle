@@ -1,0 +1,14 @@
+# Changelog
+
+What changed for players in each version of Train Tracks Puzzle.
+
+## [Unreleased]
+
+### Added
+
+- Train Tracks Puzzle for CrossPoint readers with a touch screen
+- Three levels: Easy (6x6), Medium (8x8) and Hard (10x10), with 10,000 puzzles in
+  each
+- Check, Hint, Undo and Redo
+- How to Play, on the home screen
+- The game saves as you play and continues where you stopped

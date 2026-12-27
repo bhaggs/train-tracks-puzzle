@@ -1,0 +1,19 @@
+button 366,12 98x40 | Menu
+button 16,730 448x54 | New Puzzle
+text 402,122 14x34 | 1
+text 218,608 62x34 | 12:34
+text 82,122 14x34 | 2
+text 146,122 14x34 | 2
+text 18,186 14x34 | 2
+text 18,314 14x34 | 2
+text 338,122 14x34 | 3
+text 18,250 14x34 | 3
+text 18,378 14x34 | 3
+text 18,442 14x34 | 3
+text 18,506 14x34 | 3
+text 210,122 14x34 | 4
+text 274,122 14x34 | 4
+text 193,570 112x34 | Clean Win
+text 382,15 66x34 | Menu
+text 175,740 129x34 | New Puzzle
+text 16,16 136x34 | Train Tracks
