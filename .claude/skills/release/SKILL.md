@@ -98,10 +98,13 @@ Watch the Release workflow: `gh run list --workflow release.yml --limit 1`, then
 
 - `gh release view v1.2.3` shows the changelog entries and `train-tracks-puzzle.zip`, and
   "Pre-release" only if it is one.
-- **Release:** Plugin Hub looks every three hours. The version should then be in
+- **Release:** Plugin Hub scans a few times a day, at irregular times, so allow up
+  to a day. Its [scan log](https://github.com/crosspoint-reader/crosspoint-plugin-hub/actions/workflows/refresh-catalog.yml)
+  shows when it last ran; a scan that finds nothing new makes no commit. After a
+  successful scan that started after the release was published, the version should be in
   [its catalog](https://raw.githubusercontent.com/crosspoint-reader/crosspoint-plugin-hub/main/community-catalog.json)
-  under `train-tracks-puzzle`. If it is not there after a few hours, check that the
-  repository is public and has the topic `crosspoint-plugin`.
+  under `train-tracks-puzzle`. If it is not, check that the repository is public and
+  has the topic `crosspoint-plugin`, then read that scan's log.
 - **Pre-release:** give the owner a message for testers: the link to its page, that
   the zip is installed by hand, and what to test. Plugin Hub should still show the
   last release.
