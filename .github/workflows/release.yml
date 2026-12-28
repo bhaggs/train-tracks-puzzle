@@ -35,5 +35,5 @@ jobs:
             *) kind=--latest ;;
           esac
           gh release create "$GITHUB_REF_NAME" build/train-tracks-puzzle.zip \
-            --repo "$GITHUB_REPOSITORY" --verify-tag --notes-from-tag "$kind" \
+            --verify-tag --notes-from-tag "$kind" \
             --title "Train Tracks Puzzle ${GITHUB_REF_NAME#v}"

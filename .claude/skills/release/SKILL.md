@@ -119,6 +119,8 @@ until `1.2.3` is out, tell them not to accept an update to an older version.
 
 ## When something goes wrong
 
+- **The workflow did not start:** check that the tag is on GitHub, then ask the
+  owner before deleting it there and pushing the same one again.
 - **The workflow failed before publishing:** if a rerun could fix it, such as a
   failed download, use `gh run rerun <id>`. If the code must change, use the next
   version. Do not move a tag that has been pushed.
