@@ -1,7 +1,7 @@
 # Train Tracks Puzzle
 
-A logic puzzle for e-ink readers running CrossPoint. Numbers show how many squares
-in each row and column have tracks. Figure out the route between the stations.
+A logic puzzle for e-ink readers running CrossPoint. Figure out the route between
+the stations. Numbers show how many squares in each row and column have tracks.
 
 | Pick a puzzle | Lay the track | Reach the station |
 |---|---|---|

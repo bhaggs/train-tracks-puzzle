@@ -1,6 +1,6 @@
 # Train Tracks Puzzle
 
-A logic puzzle. Numbers show how many squares in each row and column have tracks. Figure out the route between the stations.
+A logic puzzle. Figure out the route between the stations. Numbers show how many squares in each row and column have tracks.
 
 If you are reading this on your reader instead of playing, its firmware cannot run Dessen apps yet. Update CrossPoint to a recent nightly build, then open Train Tracks Puzzle again.
 

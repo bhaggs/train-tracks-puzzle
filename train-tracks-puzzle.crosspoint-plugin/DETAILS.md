@@ -1,6 +1,6 @@
 # Train Tracks Puzzle
 
-A logic puzzle. Numbers show how many squares in each row and column have tracks. Figure out the route between the stations.
+A logic puzzle. Figure out the route between the stations. Numbers show how many squares in each row and column have tracks.
 
 - Three levels: Easy (6x6), Medium (8x8) and Hard (10x10)
 - 10,000 puzzles in each level, each with exactly one solution
