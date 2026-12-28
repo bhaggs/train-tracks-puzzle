@@ -168,7 +168,7 @@ choosing a version and what to do when something goes wrong.
 request. The repository needs the topic `crosspoint-plugin` for Plugin Hub to find
 it.
 
-Plugin Hub looks for new releases every three hours. The plugin's ID is
+Plugin Hub looks for new releases a few times a day. The plugin's ID is
 `train-tracks-puzzle`. Do not change it once released: saves live in the folder it
 names.
 
