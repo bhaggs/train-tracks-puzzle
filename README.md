@@ -119,7 +119,7 @@ puzzle.
 
 ## Where it came from
 
-I originally developed the e-reader version of the Train Tracks puzzle game for
+I originally developed the e-ink reader version of the Train Tracks puzzle game for
 [CrossPlay](https://github.com/ma-r-s/crossplay), a fork of the CrossPoint
 firmware. This version is a port built on
 [Dessen](https://github.com/Free-Ink/dessen), so it runs natively on the CrossPoint
