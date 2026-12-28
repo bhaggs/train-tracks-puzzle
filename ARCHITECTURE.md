@@ -37,6 +37,7 @@ tools/make_bank.cpp ──> puzzles.bin          made once, on a computer
 | `app.json` | The name, version and file list, which become `manifest.json` |
 | `train-tracks-puzzle.crosspoint-plugin/` | The finished game, as Plugin Hub installs it |
 | `scripts/`, `.github/workflows/` | Setup, and the release steps |
+| `images/` | Social preview pictures for GitHub. `social-preview.png` is the one in use; it is uploaded by hand in the repository settings |
 | `third_party/dessen` | The Dessen SDK, pinned to the commit CrossPoint builds with |
 
 `src/core/` knows nothing about Dessen, so the tests and the bank tool compile it
