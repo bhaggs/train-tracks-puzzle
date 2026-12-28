@@ -86,7 +86,9 @@ Reader A4 (552x768 in portrait) running CrossPoint nightly builds.
   CHANGELOG.md, in the same commit, under Added, Changed, Deprecated, Removed,
   Fixed or Security. Write it for players. Leave out changes only a developer
   would notice.
-- For a release or pre-release, follow `.claude/skills/release/SKILL.md`.
+- Do not start a release or pre-release, even locally, unless the owner asks for
+  one or says yes when asked. Finished changes wait under `[Unreleased]`, so that
+  several can go out together. Then follow `.claude/skills/release/SKILL.md`.
   Pushing its tag publishes, so that needs the owner's approval. In
   `train-tracks-puzzle.crosspoint-plugin/`, edit only `device.json` and the `.md` files.
 

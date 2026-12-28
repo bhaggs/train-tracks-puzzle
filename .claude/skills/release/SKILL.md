@@ -5,6 +5,10 @@ description: Prepare and publish a release or pre-release of Train Tracks Puzzle
 
 # Release Train Tracks Puzzle
 
+**Ask before starting.** Unless the owner asked for this release, get a yes before
+step 1. A finished change is not a reason to release: it waits under `[Unreleased]`
+for the owner to choose when.
+
 Preparing a release is local and can be undone. Pushing its tag publishes it to
 players and cannot be fully undone. **Never push without the owner's approval of
 that exact version**, given after the zip has been tried on a reader.
