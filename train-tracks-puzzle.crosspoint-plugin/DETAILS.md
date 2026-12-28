@@ -1,6 +1,6 @@
 # Train Tracks Puzzle
 
-A logic puzzle game. Connect the two stations with one continuous line of track. Each number is how many squares in that row or column have track.
+A logic puzzle for e-ink readers running CrossPoint. Numbers show how many squares in each row and column have tracks. Figure out the route between the stations.
 
 - Three levels: Easy (6x6), Medium (8x8) and Hard (10x10)
 - 10,000 puzzles in each level, each with exactly one solution

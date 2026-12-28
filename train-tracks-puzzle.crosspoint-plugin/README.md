@@ -1,6 +1,6 @@
 # Train Tracks Puzzle
 
-A logic puzzle game. Lay one line of track from station to station, using the numbers to work out where it goes.
+A logic puzzle for e-ink readers running CrossPoint. Numbers show how many squares in each row and column have tracks. Figure out the route between the stations.
 
 If you are reading this on your reader instead of playing, its firmware cannot run Dessen apps yet. Update CrossPoint to a recent nightly build, then open Train Tracks Puzzle again.
 

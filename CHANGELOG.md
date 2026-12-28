@@ -4,6 +4,10 @@ What changed for players in each version of Train Tracks Puzzle.
 
 ## [Unreleased]
 
+### Changed
+
+- The game's description now explains how the puzzle works
+
 ## [1.0.0] - 2026-12-27
 
 ### Added
