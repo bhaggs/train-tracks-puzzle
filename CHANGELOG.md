@@ -7,6 +7,8 @@ What changed for players in each version of Train Tracks Puzzle.
 ### Changed
 
 - The game's description now explains how the puzzle works
+- The game's page in Plugin Hub is easier to read and says sooner what the game
+  needs
 
 ## [1.0.0] - 2026-12-27
 

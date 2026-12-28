@@ -147,6 +147,10 @@ the files committed in `train-tracks-puzzle.crosspoint-plugin/` at the latest Gi
 release's tag. `device.json`, `README.md` and `DETAILS.md` are edited there. The
 rest is copied in by the build, so do not edit it by hand.
 
+Write `DETAILS.md` as plain sentences, without a title or bullets, and put what
+matters first. The game's page in Plugin Hub shows the start of it as one run of
+text, under a title of its own.
+
 1. On `main`, with everything committed, run `scripts/release.sh 1.0.1`. The
    version must be higher than the last. The script sets it, moves the changelog's
    `[Unreleased]` entries under it, runs every test, refreshes the folder and writes
