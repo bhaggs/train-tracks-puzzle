@@ -89,7 +89,10 @@ Reader A4 (552x768 in portrait) running CrossPoint nightly builds.
 - **The description has two versions.** GitHub and `README.md` open with "A logic
   puzzle for e-ink readers running CrossPoint." Text shown on a reader (`app.json`
   and the plugin folder's `.md` files) opens with "A logic puzzle.", since the
-  player is already on one. Keep the rest the same.
+  player is already on one. The `app.json` one is shorter, since Plugin Hub's list
+  shows three lines of about 48 characters. It asks for a CrossPoint nightly build
+  because CrossPoint 2.1.0 lists the game but cannot run Dessen plugins. When a
+  regular release can, name that version instead, in all three files.
 - Do not start a release or pre-release, even locally, unless the owner asks for
   one or says yes when asked. Finished changes wait under `[Unreleased]`, so that
   several can go out together. Then follow `.claude/skills/release/SKILL.md`.

@@ -1,6 +1,6 @@
 A logic puzzle. Figure out the route between the stations. Numbers show how many squares in each row and column have tracks.
 
-Needs a touch screen and a CrossPoint version that can run Dessen apps.
+Needs a touch screen and a CrossPoint nightly build for Dessen plugins. CrossPoint 2.1.0 and earlier can't run them.
 
 Three levels: Easy (6x6), Medium (8x8) and Hard (10x10). Each has 10,000 puzzles, and every puzzle has exactly one solution.
 

@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/Free-Ink/dessen-cli/main/schemas/app.schema.json",
   "name": "train-tracks-puzzle",
   "title": "Train Tracks Puzzle",
-  "description": "A logic puzzle. Figure out the route between the stations. Numbers show how many squares in each row and column have tracks. Needs a touch screen.",
+  "description": "A logic puzzle. Use row and column numbers to find the route between stations. Needs touch and CrossPoint nightly build for Dessen plugins.",
   "author": "Bryan Haggerty",
   "version": "1.0.0",
   "requires": ["touch"],

@@ -9,6 +9,8 @@ What changed for players in each version of Train Tracks Puzzle.
 - The game's description now explains how the puzzle works
 - The game's page in Plugin Hub is easier to read and says sooner what the game
   needs
+- The description says that the game needs a CrossPoint nightly build, and the text
+  shown on readers that can't run it says where to get one
 
 ## [1.0.0] - 2026-12-27
 
