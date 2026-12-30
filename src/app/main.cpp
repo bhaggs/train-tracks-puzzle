@@ -32,7 +32,7 @@ Solver solver;
 Board probe;
 Screen screen = Screen::Pick;
 int helpPage = 0;
-int cursor = -1;    // the last square changed, which the page keys change too
+int cursor = -1;    // the last square changed or tapped, which the page keys change too
 uint8_t guess = 0;  // the piece it has as automatic track
 bool ring = false;  // round the board for one frame: a hold took
 char notice[40];
@@ -703,16 +703,17 @@ void play() {
   screen = Screen::Board;
 }
 
+void select(const int cell) {
+  cursor = cell;
+  guess = guessPiece(saved.board, puzzle, cell, probe);
+}
+
 // After a change to `cell`.
 void afterMove(const int cell) {
-  const bool moved = cursor != cell;
-  cursor = cell;
   notice[0] = 0;
   settle(saved.board, puzzle);
   // Kept while the cursor stays, so that the page keys' loop does.
-  if (moved || (saved.board.cell[cell] == kTrack && !saved.board.pin[cell])) {
-    guess = guessPiece(saved.board, puzzle, cell, probe);
-  }
+  if (cursor != cell || (saved.board.cell[cell] == kTrack && !saved.board.pin[cell])) select(cell);
   if (!isSolved(puzzle, saved.board, solver)) return;
   tidySolved(saved.board, puzzle);
   saved.solved = 1;
@@ -829,8 +830,14 @@ bool touch(const int x, const int y, const bool held, bool& leave) {
     if (Rect{g.x, g.y, g.side(), g.side()}.has(x, y)) {
       const int row = (y - g.y) / g.cell;
       const int col = (x - g.x) / g.cell;
+      const int cell = cellIndex(row, col);
+      // A tap on a square with something on it only brings the cursor.
+      if (!held && cell != cursor && saved.board.cell[cell] != kEmpty && !puzzle.given[cell]) {
+        select(cell);
+        return true;
+      }
       if (!(held ? holdCell : tapCell)(saved.board, puzzle, row, col)) return false;
-      afterMove(cellIndex(row, col));
+      afterMove(cell);
       ring = held && !saved.solved;
       return true;
     }

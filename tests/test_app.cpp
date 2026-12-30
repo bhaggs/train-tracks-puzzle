@@ -248,6 +248,30 @@ int main(int argc, char** argv) {
         r.tap(240, upper);
         r.send(DSN_EV_NEXT);
         CHECK(r.frames == 0 && r.state().board.cell[i] == s.board.cell[i]);
+        // A tap on a cross, a ? or track without the cursor only brings it, and the next changes it.
+        const int sx = x0 + colOf(i) * cell + cell / 2, sy = y0 + rowOf(i) * cell + cell / 2;
+        const auto away = [&] { r.send(DSN_EV_BACK), r.tap(240, upper); };
+        r.tap(sx, sy, DSN_EV_LONG_PRESS);
+        for (const int pin : {0, static_cast<int>(kPinUnknown), static_cast<int>(kPieces[0])}) {
+          away();
+          const auto was = now();
+          r.tap(sx, sy);
+          CHECK(r.frames == 1 && now() == was);
+          r.tap(sx, sy);
+          CHECK(now() != was && r.state().board.cell[i] == kTrack);
+          if (pin == 0) CHECK(was.first == kCross);
+          else CHECK(was.second == pin);
+        }
+        // And the page keys work from there.
+        away();
+        r.tap(sx, sy);
+        const auto was = now();
+        r.send(DSN_EV_NEXT);
+        CHECK(now() != was);
+        r.send(DSN_EV_PREV);
+        CHECK(now() == was);
+        r.tap(120, lower);
+        CHECK(r.state().board.cell[i] == s.board.cell[i]);
         break;
       }
       const auto play = [&](const uint64_t cost) { move = std::max(move, cost), moveTotal += cost, ++moves; };

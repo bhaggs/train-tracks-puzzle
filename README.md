@@ -71,12 +71,14 @@ The game shows the basics on four screens, under **How to Play**:
 | To | Do this |
 |---|---|
 | Lay track | Tap an empty square |
-| Change the piece | Tap it again: first a `?`, then each piece in turn |
+| Select a square with something on it | Tap it |
+| Change the piece | Tap the selected square again: first a `?`, then each piece in turn |
 | Cross out a square with no track | Hold an empty square |
-| Turn a cross into possible track (`?`) | Tap the cross |
+| Turn a cross into possible track (`?`) | Select it, then tap it again |
 | Clear a square | Hold it |
 
-Corner brackets show the last square you changed. On a reader with page buttons, one
+Corner brackets show the selected square, which is the last one you tapped or
+changed. On a reader with page buttons, one
 steps that square through the other pieces, and the other through `?`, a cross and
 empty.
 

@@ -24,6 +24,7 @@ walk undecided fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue t438,505
 walk turned fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue t438,505 n
 walk turned-back fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue t438,505 p p
 walk no-cursor fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue t438,505 @Menu @Continue n
+walk select fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue t438,303
 walk wrong fs=fixtures/hard sizes=480x800 expect="1 wrong" : @Continue t358,425 @Check
 walk over fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue t358,184
 walk over-a4 fs=fixtures/hard sizes=552x768 expect="Undo" : @Continue t395,145

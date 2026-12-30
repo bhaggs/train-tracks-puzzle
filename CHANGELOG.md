@@ -6,11 +6,12 @@ What changed for players in each version of Train Tracks Puzzle.
 
 ### Added
 
-- Corner brackets show the last square you changed, and the page buttons step it
+- Corner brackets show the selected square, and the page buttons step it
   through the other pieces one way, and through `?`, a cross and empty the other
 
 ### Changed
 
+- The first tap on a square with something on it selects it, and the next changes it
 - The page buttons no longer undo and redo; use the buttons on screen
 - Undo takes back all your changes in a row to the same square at once
 - The game's description now explains how the puzzle works

@@ -133,8 +133,9 @@ Settled with the owner. Do not undo them without asking.
 - **Tap** lays track, then steps through the pieces in a fixed order; it never
   clears a square. **Hold** crosses out an empty square, or clears track or a
   cross.
-- **The cursor** is the corner brackets round the last square changed, by a tap, a
-  hold, Hint, Undo or Redo. The page keys step its square round one loop: empty, X, ?,
+- **The cursor** is the corner brackets round the last square tapped, or
+  changed by a hold, Hint, Undo or Redo. A tap on a square with something on it only
+  brings the cursor; a tap there again changes it. An empty square takes track at once. The page keys step its square round one loop: empty, X, ?,
   best guess, then the five other pieces. So from new track, next is the pieces
   and previous the notes, and each key takes back the other. Taps keep their own order.
   Without a cursor they do nothing. A win or leaving the
