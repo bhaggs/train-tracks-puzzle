@@ -212,9 +212,9 @@ void testAHintOnlyEverLaysTrack() {
       CHECK(h.kind == HintKind::Fixed && h.cell == on && h.state == kTrack);
       CHECK(applyHint(g, h));
       CHECK(g.board.cell[on] == kTrack && g.board.pin[on] == p.solution[on]);
-      // An ordinary move: undo takes it back.
+      // An ordinary change: undo takes it back, one move with the cross just before.
       CHECK(undo(g.board) == on);
-      CHECK(g.board.cell[on] == kCross);
+      CHECK(g.board.cell[on] == kEmpty);
     }
   }
 }
@@ -638,9 +638,9 @@ void testAnInterruptedCycleReachesEveryPieceOnce() {
           tapCell(g.board, p, rowOf(other), colOf(other));
           tapCell(g.board, p, rowOf(other), colOf(other));
         } else {
-          // Tap on, then undo back.
-          tapCell(g.board, p, r, c);
-          undo(g.board);
+          // A move elsewhere, undone.
+          tapCell(g.board, p, rowOf(other), colOf(other));
+          CHECK(undo(g.board) == other);
         }
         settle(g.board, p);
         CHECK(tapCell(g.board, p, r, c));
@@ -739,10 +739,10 @@ void testAnUndecidedPieceIsTrack() {
       CHECK(isSolved(p, stray, checker));
     }
 
-    // The next tap chooses a piece; undo brings the undecided piece back.
+    // The next tap chooses a piece; undo takes back every tap on the square.
     CHECK(tapCell(g.board, p, r, c) && g.board.cell[target] == kTrack && g.board.pin[target] != kPinUnknown &&
           g.board.pin[target] != 0);
-    CHECK(undo(g.board) == target && g.board.pin[target] == kPinUnknown);
+    CHECK(undo(g.board) == target && g.board.cell[target] == kEmpty);
   }
   CHECK(tried > 30);
 }

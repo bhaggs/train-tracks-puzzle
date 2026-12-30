@@ -88,7 +88,8 @@ If you get stuck:
 - **Check** marks the corner of each square that is wrong. The marks stay until
   you press Check again.
 - **Hint** fills in one correct square. The last move is always left to you.
-- **Undo** and **Redo** step back and forward through your moves.
+- **Undo** and **Redo** step back and forward through your moves. Changes in a row to
+  the same square count as one move.
 
 Finish without Check or Hint for a **Clean Win**.
 

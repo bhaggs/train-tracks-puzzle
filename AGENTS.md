@@ -140,6 +140,8 @@ Settled with the owner. Do not undo them without asking.
   Without a cursor they do nothing. A win or leaving the
   board removes it. Some touch readers have no page keys, so they are only ever
   a shortcut.
+- **Changes in a row to one square are one move** to Undo, and none if they end
+  where they began.
 - **A hold that changes a square flashes a ring round the board**: one frame with
   it, one without. The thumb hides the square, and there are no haptics.
 - **Check** judges what is drawn. Its notches stay until the next Check,

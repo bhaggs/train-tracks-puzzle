@@ -12,6 +12,7 @@ What changed for players in each version of Train Tracks Puzzle.
 ### Changed
 
 - The page buttons no longer undo and redo; use the buttons on screen
+- Undo takes back all your changes in a row to the same square at once
 - The game's description now explains how the puzzle works
 - The game's page in Plugin Hub is easier to read and says sooner what the game
   needs

@@ -166,7 +166,7 @@ enum CellState : uint8_t {
 
 constexpr int kHistoryDepth = 64;
 
-// One change to one square: its state and its chosen piece, before and after.
+// One square changed, however many steps it took: its state and its chosen piece, before and after.
 struct Move {
   uint8_t cell;
   uint8_t from;
@@ -208,8 +208,19 @@ inline void resetBoard(Board& b, const Puzzle& p) {
   for (int i = 0; i < kMaxCells; ++i) b.cell[i] = p.given[i] ? kTrack : kEmpty;
 }
 
+// Changes in a row to one square are one move, and no move if they end where
+// they began.
 inline void pushMove(History& h, const Move m) {
   h.count = h.cursor;  // a new move drops whatever could have been redone
+  if (h.count) {
+    Move& last = h.moves[(h.first + h.count - 1) % kHistoryDepth];
+    if (last.cell == m.cell) {
+      last.to = m.to;
+      last.toPin = m.toPin;
+      if (last.from == last.to && last.fromPin == last.toPin) h.cursor = --h.count;
+      return;
+    }
+  }
   if (h.count == kHistoryDepth) {
     h.first = static_cast<uint8_t>((h.first + 1) % kHistoryDepth);
     --h.count;

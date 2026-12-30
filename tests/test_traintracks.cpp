@@ -278,7 +278,7 @@ void testUndoRedo() {
   tapCell(b, p, 5, 5);
   CHECK(b.cell[cellIndex(2, 3)] == kTrack && b.cell[cellIndex(5, 5)] == kTrack);
   CHECK(undo(b) == cellIndex(5, 5) && b.cell[cellIndex(5, 5)] == kEmpty);
-  CHECK(undo(b) == cellIndex(2, 3) && b.cell[cellIndex(2, 3)] == kCross);
+  CHECK(undo(b) == cellIndex(2, 3) && b.cell[cellIndex(2, 3)] == kEmpty);  // both changes at once
   CHECK(canRedo(b));
   CHECK(redo(b) == cellIndex(2, 3) && b.cell[cellIndex(2, 3)] == kTrack);
   // A new move drops the redo branch.
@@ -287,9 +287,20 @@ void testUndoRedo() {
   CHECK(b.cell[cellIndex(5, 5)] == kEmpty);
   // ...and the dropped move is gone from the history, not hidden in it.
   CHECK(undo(b) == cellIndex(0, 7));
-  CHECK(undo(b) == cellIndex(2, 3) && b.cell[cellIndex(2, 3)] == kCross);
   CHECK(undo(b) == cellIndex(2, 3) && b.cell[cellIndex(2, 3)] == kEmpty);
   CHECK(undo(b) < 0);
+  // Back where it began, a square leaves no move, only the one before it.
+  tapCell(b, p, 5, 5);
+  tapCell(b, p, 2, 3);
+  tapCell(b, p, 2, 3);
+  holdCell(b, p, 2, 3);
+  CHECK(!canRedo(b) && undo(b) == cellIndex(5, 5) && !canUndo(b));
+  // Another square between, and a square's changes are two moves.
+  tapCell(b, p, 5, 5);
+  tapCell(b, p, 2, 3);
+  tapCell(b, p, 5, 5);
+  CHECK(undo(b) == cellIndex(5, 5) && b.cell[cellIndex(5, 5)] == kTrack && b.pin[cellIndex(5, 5)] == 0);
+  CHECK(undo(b) == cellIndex(2, 3) && undo(b) == cellIndex(5, 5) && undo(b) < 0);
 
   // The ring keeps the newest kHistoryDepth moves. 100 moves on squares that
   // are never givens: undoing all the way must stop after 64 and leave the

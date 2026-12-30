@@ -241,7 +241,7 @@ int main(int argc, char** argv) {
         stepped(DSN_EV_PREV, {kCross, 0});
         stepped(DSN_EV_PREV, {kEmpty, 0});
         stepped(DSN_EV_NEXT, {kCross, 0});
-        for (int k = 0; k < 7; ++k) r.tap(120, lower);
+        r.tap(120, lower);  // all one move
         CHECK(r.state().board.cell[i] == s.board.cell[i]);
         // Off the board and back, there is no cursor for them.
         r.send(DSN_EV_BACK);
@@ -262,8 +262,7 @@ int main(int argc, char** argv) {
       CHECK(std::abs(cross.ink - unknown.ink) * 3 <= cross.ink);
       if (round == 0) std::printf("%dpx squares: X %d px tall, %d of ink; ? %d px tall, %d of ink\n", cell, cross.tall, cross.ink,
                                   unknown.tall, unknown.ink);
-      // Both undone, then the move itself.
-      play(r.tap(120, lower));
+      // Undone, being one move, then the move itself.
       play(r.tap(120, lower));
       play(r.tap(x, y));
       CHECK(r.state().solved && r.shows("New Puzzle"));
