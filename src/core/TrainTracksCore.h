@@ -590,6 +590,16 @@ inline bool tapCell(Board& b, const Puzzle& p, const int row, const int col) {
   return setCell(b, p, row, col, kTrack, next >= 0 && next < 6 ? kPieces[next] : kPinUnknown);
 }
 
+// The other way round the undecided square and the six pieces, for a page key.
+// A square with no track on it has no piece to step back from, so it takes a tap.
+inline bool tapCellBack(Board& b, const Puzzle& p, const int row, const int col) {
+  if (!inside(p, row, col)) return false;
+  const int i = cellIndex(row, col);
+  if (b.cell[i] != kTrack) return tapCell(b, p, row, col);
+  const int at = pieceIndex(b.pin[i]);  // -1 when automatic or undecided
+  return setCell(b, p, row, col, kTrack, at < 0 ? kPieces[5] : at ? kPieces[at - 1] : kPinUnknown);
+}
+
 // A hold takes a square back a step: track or a cross to empty, and an empty
 // square to a cross. So a cross only ever goes on an empty square, and
 // clearing track is one hold rather than a walk through every piece.

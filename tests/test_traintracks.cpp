@@ -567,6 +567,21 @@ void testTapVisitsEveryPiece() {
     CHECK(tapCell(b, p, r, c) && b.pin[i] == kPinUnknown);
     for (int k = 0; k < 6; ++k) CHECK(tapCell(b, p, r, c) && b.cell[i] == kTrack && b.pin[i] == kPieces[k]);
     CHECK(tapCell(b, p, r, c) && b.cell[i] == kTrack && b.pin[i] == kPinUnknown);
+    // A page key goes back the same way round, and undoes a tap on any piece.
+    for (int k = 5; k >= 0; --k) CHECK(tapCellBack(b, p, r, c) && b.cell[i] == kTrack && b.pin[i] == kPieces[k]);
+    CHECK(tapCellBack(b, p, r, c) && b.pin[i] == kPinUnknown);
+    for (int k = 0; k < 7; ++k) {
+      const uint8_t was = b.pin[i];
+      CHECK(tapCell(b, p, r, c) && tapCellBack(b, p, r, c) && b.pin[i] == was);
+      CHECK(tapCell(b, p, r, c));
+    }
+    // With no piece to step back from: automatic track takes the last, the rest a tap.
+    b.pin[i] = 0;
+    CHECK(tapCellBack(b, p, r, c) && b.pin[i] == kPieces[5]);
+    b.cell[i] = kEmpty, b.pin[i] = 0;
+    CHECK(tapCellBack(b, p, r, c) && b.cell[i] == kTrack && b.pin[i] == 0);
+    b.cell[i] = kCross, b.pin[i] = 0;
+    CHECK(tapCellBack(b, p, r, c) && b.cell[i] == kTrack && b.pin[i] == kPinUnknown);
   }
 }
 

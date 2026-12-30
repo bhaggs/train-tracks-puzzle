@@ -32,7 +32,7 @@ Solver solver;
 Board probe;
 Screen screen = Screen::Pick;
 int helpPage = 0;
-int hintCell = -1;
+int cursor = -1;  // the last square changed, which the page keys change too
 bool ring = false;  // round the board for one frame: a hold took
 char notice[40];
 unsigned lastTime = 0;
@@ -338,8 +338,8 @@ void drawWrong(const Rect& box) {
   dsn_triangle(right - k, box.y, right, box.y, right, box.y + k, DSN_BLACK);
 }
 
-// HINT's mark: brackets on the square's own corners, where no track runs.
-void drawHint(const Rect& b) {
+// The cursor: brackets on the square's own corners, where no track runs.
+void drawCursor(const Rect& b) {
   const int arm = b.w / 5;
   for (int k = 0; k < 4; ++k) {
     const int cx = b.x + (k & 1 ? b.w : 0);
@@ -371,7 +371,7 @@ void drawClue(const Rect& box, const int cell, const int clue, const ClueState s
   text({box.x, box.y + (box.h - tall) / 2, box.w, tall}, t.s, font, DSN_ALIGN_CENTER, DSN_TEXT_BOLD);
 }
 
-void drawBoard(const Grid& g, const Puzzle& p, const Board& b, const uint8_t* wrong, const int hinted) {
+void drawBoard(const Grid& g, const Puzzle& p, const Board& b, const uint8_t* wrong, const int selected) {
   static uint8_t shapes[kMaxCells];
   inferShapes(b, p, shapes);
   const int side = g.side();
@@ -395,7 +395,7 @@ void drawBoard(const Grid& g, const Puzzle& p, const Board& b, const uint8_t* wr
     dsn_fill(g.x + k * g.cell, g.y, 1, side, DSN_BLACK);
     dsn_fill(g.x, g.y + k * g.cell, side, 1, DSN_BLACK);
   }
-  if (hinted >= 0) drawHint(g.at(hinted));
+  if (selected >= 0) drawCursor(g.at(selected));
   drawStation(g, p.start);
   drawStation(g, p.end);
   if (!g.clueW) return;
@@ -464,7 +464,7 @@ void drawPlay() {
     const int out = kFrame + 6;
     dsn_stroke(g.x - out, g.y - out, g.side() + 2 * out, g.side() + 2 * out, DSN_BLACK, 3, 0, 0);
   }
-  drawBoard(g, puzzle, saved.board, saved.marked, hintCell);
+  drawBoard(g, puzzle, saved.board, saved.marked, cursor);
   if (saved.solved) {
     Text t;
     clockText(t, saved.elapsed);
@@ -697,24 +697,25 @@ void play() {
   saved.hasGame = 1;
   saved.solved = 0;
   for (uint8_t& m : saved.marked) m = 0;
-  hintCell = -1;
+  cursor = -1;
   notice[0] = 0;
   screen = Screen::Board;
 }
 
-void afterMove() {
-  hintCell = -1;
+// After a change to `cell`.
+void afterMove(const int cell) {
+  cursor = cell;
   notice[0] = 0;
   settle(saved.board, puzzle);
   if (!isSolved(puzzle, saved.board, solver)) return;
   tidySolved(saved.board, puzzle);
   saved.solved = 1;
+  cursor = -1;
   for (uint8_t& m : saved.marked) m = 0;
 }
 
 void check() {
   if (saved.checks < 0xFFFF) ++saved.checks;
-  hintCell = -1;
   const int wrong = checkBoard(puzzle, saved.board, saved.marked);
   Text t;
   if (wrong) t.add(static_cast<unsigned>(wrong)).add(" wrong");
@@ -728,7 +729,6 @@ void hint() {
   game.board = saved.board;
   const Hint found = findHint(puzzle, saved.board, solver);
   if (hintSolves(game, found, probe, solver)) {
-    hintCell = -1;
     setNotice("Last move is yours");
     return;
   }
@@ -736,9 +736,8 @@ void hint() {
   saved.board = game.board;
   if (saved.hints < 0xFFFF) ++saved.hints;
   saved.marked[found.cell] = 0;
-  afterMove();
+  afterMove(found.cell);
   if (saved.solved) return;
-  hintCell = found.cell;
   Text t;
   setNotice(t.add(saved.hints).add(saved.hints == 1 ? " hint used" : " hints used").s);
 }
@@ -777,6 +776,7 @@ bool act(const Action action, const int value, bool& leave) {
       }
       return true;
     case Action::Continue:
+      cursor = -1;
       screen = Screen::Board;
       return true;
     case Action::NewPuzzle:
@@ -790,10 +790,12 @@ bool act(const Action action, const int value, bool& leave) {
       if (previewReady) play();
       return previewReady;
     case Action::Undo:
-    case Action::Redo:
-      if (!live || (action == Action::Undo ? undo(saved.board) : redo(saved.board)) < 0) return false;
-      afterMove();
+    case Action::Redo: {
+      const int cell = !live ? -1 : action == Action::Undo ? undo(saved.board) : redo(saved.board);
+      if (cell < 0) return false;
+      afterMove(cell);
       return true;
+    }
     case Action::Check:
       if (live) check();
       return live;
@@ -806,10 +808,13 @@ bool act(const Action action, const int value, bool& leave) {
   return false;
 }
 
-// The page keys: through the help's pages, or the game's moves.
+// The page keys: through the help's pages, or the pieces of the cursor's square.
 bool turn(const int by, bool& leave) {
   if (screen == Screen::Help) return act(Action::Page, helpPage + by, leave);
-  return act(by < 0 ? Action::Undo : Action::Redo, 0, leave);
+  if (screen != Screen::Board || saved.solved || cursor < 0) return false;
+  if (!(by < 0 ? tapCellBack : tapCell)(saved.board, puzzle, rowOf(cursor), colOf(cursor))) return false;
+  afterMove(cursor);
+  return true;
 }
 
 bool touch(const int x, const int y, const bool held, bool& leave) {
@@ -819,7 +824,7 @@ bool touch(const int x, const int y, const bool held, bool& leave) {
       const int row = (y - g.y) / g.cell;
       const int col = (x - g.x) / g.cell;
       if (!(held ? holdCell : tapCell)(saved.board, puzzle, row, col)) return false;
-      afterMove();
+      afterMove(cellIndex(row, col));
       ring = held && !saved.solved;
       return true;
     }

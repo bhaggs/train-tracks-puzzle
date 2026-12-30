@@ -4,8 +4,14 @@ What changed for players in each version of Train Tracks Puzzle.
 
 ## [Unreleased]
 
+### Added
+
+- Corner brackets show the last square you changed, and the page buttons step it
+  forward or back through the pieces
+
 ### Changed
 
+- The page buttons no longer undo and redo; use the buttons on screen
 - The game's description now explains how the puzzle works
 - The game's page in Plugin Hub is easier to read and says sooner what the game
   needs

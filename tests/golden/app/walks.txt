@@ -15,6 +15,9 @@ replace-back menu waiting
 hold hold waiting
 hold-undone hold-undone waiting
 undecided undecided waiting
+turned turned waiting
+turned-back turned-back waiting
+no-cursor no-cursor waiting
 wrong wrong waiting
 over over waiting
 solved solved waiting
