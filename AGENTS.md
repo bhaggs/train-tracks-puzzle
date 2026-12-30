@@ -134,8 +134,10 @@ Settled with the owner. Do not undo them without asking.
   clears a square. **Hold** crosses out an empty square, or clears track or a
   cross.
 - **The cursor** is the corner brackets round the last square changed, by a tap, a
-  hold, Hint, Undo or Redo. The page keys step its square: next is a tap, previous
-  goes the other way. Without a cursor they do nothing. A win or leaving the
+  hold, Hint, Undo or Redo. The page keys step its square round one loop: empty, X, ?,
+  best guess, then the five other pieces. So from new track, next is the pieces
+  and previous the notes, and each key takes back the other. Taps keep their own order.
+  Without a cursor they do nothing. A win or leaving the
   board removes it. Some touch readers have no page keys, so they are only ever
   a shortcut.
 - **A hold that changes a square flashes a ring round the board**: one frame with

@@ -32,7 +32,8 @@ Solver solver;
 Board probe;
 Screen screen = Screen::Pick;
 int helpPage = 0;
-int cursor = -1;  // the last square changed, which the page keys change too
+int cursor = -1;    // the last square changed, which the page keys change too
+uint8_t guess = 0;  // the piece it has as automatic track
 bool ring = false;  // round the board for one frame: a hold took
 char notice[40];
 unsigned lastTime = 0;
@@ -704,9 +705,14 @@ void play() {
 
 // After a change to `cell`.
 void afterMove(const int cell) {
+  const bool moved = cursor != cell;
   cursor = cell;
   notice[0] = 0;
   settle(saved.board, puzzle);
+  // Kept while the cursor stays, so that the page keys' loop does.
+  if (moved || (saved.board.cell[cell] == kTrack && !saved.board.pin[cell])) {
+    guess = guessPiece(saved.board, puzzle, cell, probe);
+  }
   if (!isSolved(puzzle, saved.board, solver)) return;
   tidySolved(saved.board, puzzle);
   saved.solved = 1;
@@ -808,11 +814,11 @@ bool act(const Action action, const int value, bool& leave) {
   return false;
 }
 
-// The page keys: through the help's pages, or the pieces of the cursor's square.
+// The page keys: through the help's pages, or all that the cursor's square can be.
 bool turn(const int by, bool& leave) {
   if (screen == Screen::Help) return act(Action::Page, helpPage + by, leave);
   if (screen != Screen::Board || saved.solved || cursor < 0) return false;
-  if (!(by < 0 ? tapCellBack : tapCell)(saved.board, puzzle, rowOf(cursor), colOf(cursor))) return false;
+  if (!stepCell(saved.board, puzzle, rowOf(cursor), colOf(cursor), by, guess)) return false;
   afterMove(cursor);
   return true;
 }

@@ -225,17 +225,23 @@ int main(int argc, char** argv) {
         r.tap(120, lower);
         r.tap(120, upper);
         CHECK(r.triangles == 0);
-        // The page keys turn the cursor's square, one frame each. Here, no piece can win.
-        const auto turned = [&](const uint32_t key, const uint8_t pin) {
+        // The page keys step the cursor's square, one frame each: pieces one way, notes the
+        // other. Here, no piece can win.
+        const auto now = [&] { return std::pair<int, int>(r.state().board.cell[i], r.state().board.pin[i]); };
+        const auto stepped = [&](const uint32_t key, const std::pair<int, int> want) {
           r.send(key);
-          CHECK(r.frames == 1 && r.state().board.cell[i] == kTrack && r.state().board.pin[i] == pin);
+          CHECK(r.frames == 1 && now() == want);
         };
         r.tap(x0 + colOf(i) * cell + cell / 2, y0 + rowOf(i) * cell + cell / 2);
-        turned(DSN_EV_NEXT, kPinUnknown);
-        turned(DSN_EV_NEXT, kPieces[0]);
-        turned(DSN_EV_PREV, kPinUnknown);
-        turned(DSN_EV_PREV, kPieces[5]);
-        for (int k = 0; k < 5; ++k) r.tap(120, lower);
+        const uint8_t shown = r.state().board.shape[i];
+        const uint8_t other = kPieces[(pieceIndex(shown) + 1) % 6];
+        stepped(DSN_EV_NEXT, {kTrack, other});
+        stepped(DSN_EV_PREV, {kTrack, 0});
+        stepped(DSN_EV_PREV, {kTrack, kPinUnknown});
+        stepped(DSN_EV_PREV, {kCross, 0});
+        stepped(DSN_EV_PREV, {kEmpty, 0});
+        stepped(DSN_EV_NEXT, {kCross, 0});
+        for (int k = 0; k < 7; ++k) r.tap(120, lower);
         CHECK(r.state().board.cell[i] == s.board.cell[i]);
         // Off the board and back, there is no cursor for them.
         r.send(DSN_EV_BACK);

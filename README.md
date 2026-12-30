@@ -76,8 +76,9 @@ The game shows the basics on four screens, under **How to Play**:
 | Turn a cross into possible track (`?`) | Tap the cross |
 | Clear a square | Hold it |
 
-Corner brackets show the last square you changed. On a reader with page buttons, they
-step that square forward or back through the pieces.
+Corner brackets show the last square you changed. On a reader with page buttons, one
+steps that square through the other pieces, and the other through `?`, a cross and
+empty.
 
 The border flashes when a hold has worked. A number gets an outline when its row
 or column has the right amount of track, and shading when it has too much.

@@ -590,14 +590,32 @@ inline bool tapCell(Board& b, const Puzzle& p, const int row, const int col) {
   return setCell(b, p, row, col, kTrack, next >= 0 && next < 6 ? kPieces[next] : kPinUnknown);
 }
 
-// The other way round the undecided square and the six pieces, for a page key.
-// A square with no track on it has no piece to step back from, so it takes a tap.
-inline bool tapCellBack(Board& b, const Puzzle& p, const int row, const int col) {
+// The piece a square has, or would have, as automatic track. `work` is scratch.
+inline uint8_t guessPiece(const Board& b, const Puzzle& p, const int i, Board& work) {
+  uint8_t shapes[kMaxCells];
+  work = b;
+  work.cell[i] = kTrack;
+  work.pin[i] = 0;
+  inferShapes(work, p, shapes);
+  return shapes[i];
+}
+
+// A page key, `by` 1 or -1. All a square can be is one loop: empty, cross,
+// undecided, automatic track, then the five pieces other than `guess`, which is
+// what the automatic one shows. From new track, one way is the pieces and the
+// other the notes, and each key takes back the other.
+inline bool stepCell(Board& b, const Puzzle& p, const int row, const int col, const int by, const uint8_t guess) {
   if (!inside(p, row, col)) return false;
   const int i = cellIndex(row, col);
-  if (b.cell[i] != kTrack) return tapCell(b, p, row, col);
-  const int at = pieceIndex(b.pin[i]);  // -1 when automatic or undecided
-  return setCell(b, p, row, col, kTrack, at < 0 ? kPieces[5] : at ? kPieces[at - 1] : kPinUnknown);
+  const int first = pieceIndex(guess) < 0 ? 0 : pieceIndex(guess);
+  int at = 3;
+  if (b.cell[i] == kEmpty) at = 0;
+  else if (b.cell[i] == kCross) at = 1;
+  else if (b.pin[i] == kPinUnknown) at = 2;
+  else if (b.pin[i]) at = 3 + (pieceIndex(b.pin[i]) - first + 6) % 6;
+  at = (at + by + 9) % 9;
+  if (at < 2) return setCell(b, p, row, col, at ? kCross : kEmpty);
+  return setCell(b, p, row, col, kTrack, at == 2 ? kPinUnknown : at == 3 ? 0 : kPieces[(first + at - 3) % 6]);
 }
 
 // A hold takes a square back a step: track or a cross to empty, and an empty

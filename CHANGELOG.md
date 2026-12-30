@@ -7,7 +7,7 @@ What changed for players in each version of Train Tracks Puzzle.
 ### Added
 
 - Corner brackets show the last square you changed, and the page buttons step it
-  forward or back through the pieces
+  through the other pieces one way, and through `?`, a cross and empty the other
 
 ### Changed
 

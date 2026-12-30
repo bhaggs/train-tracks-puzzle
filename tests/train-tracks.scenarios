@@ -21,8 +21,8 @@ walk hold fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue T438,505
 check "Could not save to the card" is missing
 walk hold-undone fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue T438,505 @Undo
 walk undecided fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue t438,505 t438,505
-walk turned fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue t438,505 n n n
-walk turned-back fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue t438,505 n p
+walk turned fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue t438,505 n
+walk turned-back fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue t438,505 p p
 walk no-cursor fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue t438,505 @Menu @Continue n
 walk wrong fs=fixtures/hard sizes=480x800 expect="1 wrong" : @Continue t358,425 @Check
 walk over fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue t358,184

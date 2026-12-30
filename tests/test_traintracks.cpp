@@ -5,8 +5,11 @@
 // squares is fed to the win check. Neither shares code with the solver, so a
 // propagation rule that is unsound shows up as a count that disagrees.
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
+#include <utility>
+#include <vector>
 
 #include "TrainTracksCore.h"
 #include "TrainTracksSolver.h"
@@ -567,21 +570,28 @@ void testTapVisitsEveryPiece() {
     CHECK(tapCell(b, p, r, c) && b.pin[i] == kPinUnknown);
     for (int k = 0; k < 6; ++k) CHECK(tapCell(b, p, r, c) && b.cell[i] == kTrack && b.pin[i] == kPieces[k]);
     CHECK(tapCell(b, p, r, c) && b.cell[i] == kTrack && b.pin[i] == kPinUnknown);
-    // A page key goes back the same way round, and undoes a tap on any piece.
-    for (int k = 5; k >= 0; --k) CHECK(tapCellBack(b, p, r, c) && b.cell[i] == kTrack && b.pin[i] == kPieces[k]);
-    CHECK(tapCellBack(b, p, r, c) && b.pin[i] == kPinUnknown);
-    for (int k = 0; k < 7; ++k) {
-      const uint8_t was = b.pin[i];
-      CHECK(tapCell(b, p, r, c) && tapCellBack(b, p, r, c) && b.pin[i] == was);
-      CHECK(tapCell(b, p, r, c));
-    }
-    // With no piece to step back from: automatic track takes the last, the rest a tap.
+    // The page keys: one loop of everything, the same both ways, with no two alike.
+    Board work;
+    const uint8_t guess = guessPiece(b, p, i, work);
+    CHECK(pieceIndex(guess) >= 0);
     b.pin[i] = 0;
-    CHECK(tapCellBack(b, p, r, c) && b.pin[i] == kPieces[5]);
-    b.cell[i] = kEmpty, b.pin[i] = 0;
-    CHECK(tapCellBack(b, p, r, c) && b.cell[i] == kTrack && b.pin[i] == 0);
-    b.cell[i] = kCross, b.pin[i] = 0;
-    CHECK(tapCellBack(b, p, r, c) && b.cell[i] == kTrack && b.pin[i] == kPinUnknown);
+    const auto now = [&] { return std::pair<int, int>(b.cell[i], b.pin[i]); };
+    const std::pair<int, int> unknown{kTrack, kPinUnknown}, cross{kCross, 0}, empty{kEmpty, 0}, automatic{kTrack, 0};
+    std::vector<std::pair<int, int>> loop{now()};
+    for (int k = 0; k < 5; ++k) {
+      CHECK(stepCell(b, p, r, c, 1, guess) && b.cell[i] == kTrack && pieceIndex(b.pin[i]) >= 0 && b.pin[i] != guess);
+      loop.push_back(now());
+    }
+    for (const auto& next : {empty, cross, unknown, automatic}) {
+      CHECK(stepCell(b, p, r, c, 1, guess) && now() == next);
+      loop.push_back(now());
+    }
+    for (int k = 8; k >= 0; --k) CHECK(stepCell(b, p, r, c, -1, guess) && now() == loop[k]);
+    std::sort(loop.begin(), loop.end());
+    CHECK(std::unique(loop.begin(), loop.end()) - loop.begin() == 9);
+    // The guess itself, chosen by taps, stands where the automatic one does.
+    b.pin[i] = guess;
+    CHECK(stepCell(b, p, r, c, -1, guess) && now() == unknown);
   }
 }
 
