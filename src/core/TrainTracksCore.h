@@ -629,6 +629,24 @@ inline bool stepCell(Board& b, const Puzzle& p, const int row, const int col, co
   return setCell(b, p, row, col, kTrack, at == 2 ? kPinUnknown : at == 3 ? 0 : kPieces[(first + at - 3) % 6]);
 }
 
+// stepCell, settled, that never looks like nothing happened: automatic track that
+// shows the piece just left, because the track around it has moved since the
+// guess, is passed over.
+inline bool turnCell(Board& b, const Puzzle& p, const int row, const int col, const int by, uint8_t& guess, Board& work) {
+  if (!inside(p, row, col)) return false;
+  const int i = cellIndex(row, col);
+  const uint8_t left = b.cell[i] == kTrack && b.pin[i] != kPinUnknown ? b.shape[i] : 0;
+  if (!stepCell(b, p, row, col, by, guess)) return false;
+  settle(b, p);
+  if (b.cell[i] != kTrack || b.pin[i]) return true;
+  guess = guessPiece(b, p, i, work);
+  if (left && b.shape[i] == left) {
+    stepCell(b, p, row, col, by, guess);
+    settle(b, p);
+  }
+  return true;
+}
+
 // A hold takes a square back a step: track or a cross to empty, and an empty
 // square to a cross. So a cross only ever goes on an empty square, and
 // clearing track is one hold rather than a walk through every piece.

@@ -819,7 +819,7 @@ bool act(const Action action, const int value, bool& leave) {
 bool turn(const int by, bool& leave) {
   if (screen == Screen::Help) return act(Action::Page, helpPage + by, leave);
   if (screen != Screen::Board || saved.solved || cursor < 0) return false;
-  if (!stepCell(saved.board, puzzle, rowOf(cursor), colOf(cursor), by, guess)) return false;
+  if (!turnCell(saved.board, puzzle, rowOf(cursor), colOf(cursor), by, guess, probe)) return false;
   afterMove(cursor);
   return true;
 }

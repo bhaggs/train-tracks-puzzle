@@ -606,6 +606,38 @@ void testTapVisitsEveryPiece() {
   }
 }
 
+// A page key always changes what the square shows, whatever is around it.
+void testTurnsAlwaysShow() {
+  Rng rng{77};
+  Board work;
+  for (int k = 0; k < 150; ++k) {
+    Puzzle p;
+    if (!randomPuzzle(p, k % 2 ? 8 : 6, rng, 8)) continue;
+    Board b;
+    resetBoard(b, p);
+    settle(b, p);
+    for (int i = 0; i < kMaxCells; ++i) {
+      if (!inside(p, rowOf(i), colOf(i)) || p.given[i] || rng.below(10) > 5) continue;
+      setCell(b, p, rowOf(i), colOf(i), p.solution[i] || rng.below(3) == 0 ? kTrack : kCross);
+      settle(b, p);
+    }
+    for (int i = 0; i < kMaxCells; ++i) {
+      if (!inside(p, rowOf(i), colOf(i)) || p.given[i]) continue;
+      for (const int by : {1, -1}) {
+        Board q = b;
+        uint8_t guess = guessPiece(q, p, i, work);
+        const auto look = [&] {
+          return q.cell[i] != kTrack ? 100 + q.cell[i] : q.pin[i] == kPinUnknown ? 200 : static_cast<int>(q.shape[i]);
+        };
+        for (int s = 0; s < 18; ++s) {
+          const int was = look();
+          CHECK(turnCell(q, p, rowOf(i), colOf(i), by, guess, work) && look() != was);
+        }
+      }
+    }
+  }
+}
+
 void testWinOnSolutionsAndNearMisses() {
   Rng rng{2026};
   for (int trial = 0; trial < 300; ++trial) {
@@ -847,6 +879,7 @@ int main() {
   testClueStates();
   testInferShapes();
   testTapVisitsEveryPiece();
+  testTurnsAlwaysShow();
   testWinOnSolutionsAndNearMisses();
   testGivenShapeIsARule();
   testWinAgainstEverySubset();
