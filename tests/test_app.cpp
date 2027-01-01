@@ -248,6 +248,35 @@ int main(int argc, char** argv) {
         r.tap(240, upper);
         r.send(DSN_EV_NEXT);
         CHECK(r.frames == 0 && r.state().board.cell[i] == s.board.cell[i]);
+        // The selector, at the right of the bar: what a tap puts on an empty square. A tap on
+        // the part already chosen does nothing, and a hold crosses whichever it is.
+        {
+          const int tx = x0 + colOf(i) * cell + cell / 2, ty = y0 + rowOf(i) * cell + cell / 2;
+          const int modeX[] = {324, 380, 436};
+          const std::pair<int, int> put[] = {{kCross, 0}, {kTrack, kPinUnknown}, {kTrack, 0}};
+          r.tap(modeX[2], 28);
+          CHECK(r.frames == 0);
+          for (const int m : {0, 1, 2}) {
+            r.tap(modeX[m], 28);
+            CHECK(r.frames == 1 && r.state().board.cell[i] == kEmpty);
+            r.tap(tx, ty);
+            CHECK(now() == put[m]);
+            r.tap(tx, ty);  // and on round, as ever
+            CHECK(r.state().board.cell[i] == kTrack && now() != put[m]);
+            r.tap(120, lower);
+            r.tap(tx, ty, DSN_EV_LONG_PRESS);
+            CHECK(r.state().board.cell[i] == kCross);
+            r.tap(120, lower);
+          }
+          // Track again when the board is opened, by the arrow or a restart.
+          r.tap(modeX[0], 28);
+          r.tap(26, 28);
+          r.tap(240, upper);
+          r.tap(tx, ty);
+          CHECK(now() == put[2]);
+          r.tap(120, lower);
+          CHECK(r.state().board.cell[i] == kEmpty);
+        }
         // A tap on a cross, a ? or track without the cursor only brings it, and the next changes it.
         const int sx = x0 + colOf(i) * cell + cell / 2, sy = y0 + rowOf(i) * cell + cell / 2;
         const auto away = [&] { r.send(DSN_EV_BACK), r.tap(240, upper); };
@@ -276,12 +305,13 @@ int main(int argc, char** argv) {
       }
       const auto play = [&](const uint64_t cost) { move = std::max(move, cost), moveTotal += cost, ++moves; };
       // X, then ? (a tap on a cross): near the same height, and neither much the heavier.
+      // The selector's own two are drawn after the board's.
       play(r.tap(x, y, DSN_EV_LONG_PRESS));
       CHECK(r.frames == 2 && r.rings == 1);  // a flash, over by the last frame
-      const auto cross = r.marks.size() == 1 ? r.marks[0] : decltype(r.marks)::value_type{};
+      const auto cross = r.marks.size() == 3 ? r.marks[0] : decltype(r.marks)::value_type{};
       play(r.tap(x, y));
       CHECK(r.frames == 1 && r.rings == 0);
-      const auto unknown = r.marks.size() == 1 ? r.marks[0] : decltype(r.marks)::value_type{};
+      const auto unknown = r.marks.size() == 3 ? r.marks[0] : decltype(r.marks)::value_type{};
       CHECK(cross.tall > 0 && std::abs(cross.tall - unknown.tall) <= 3);
       CHECK(std::abs(cross.ink - unknown.ink) * 3 <= cross.ink);
       if (round == 0) std::printf("%dpx squares: X %d px tall, %d of ink; ? %d px tall, %d of ink\n", cell, cross.tall, cross.ink,

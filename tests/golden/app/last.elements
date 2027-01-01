@@ -1,6 +1,5 @@
 button 16,668 220x54 | Check
 button 244,668 220x54 | Hint
-button 366,12 98x40 | Menu
 button 244,730 220x54 | Redo
 button 16,730 220x54 | Undo
 text 402,122 14x34 | 1
@@ -17,7 +16,6 @@ text 210,122 14x34 | 4
 text 274,122 14x34 | 4
 text 91,678 69x34 | Check
 text 330,678 48x34 | Hint
-text 382,15 66x34 | Menu
 text 324,740 59x34 | Redo
-text 16,16 136x34 | Train Tracks
+text 48,16 136x34 | Train Tracks
 text 94,740 63x34 | Undo

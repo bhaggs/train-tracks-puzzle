@@ -1,11 +1,9 @@
 button 16,668 144x54 | Easy
 button 320,668 144x54 | Hard
 button 168,668 144x54 | Medium
-button 366,12 98x40 | Menu
 button 16,730 448x54 | Play Puzzle
 text 63,678 50x34 | Easy
 text 364,678 56x34 | Hard
 text 193,678 94x34 | Medium
-text 382,15 66x34 | Menu
 text 178,740 124x34 | Play Puzzle
-text 16,16 136x34 | Train Tracks
+text 48,16 136x34 | Train Tracks

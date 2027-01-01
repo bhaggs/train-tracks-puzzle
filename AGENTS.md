@@ -117,10 +117,12 @@ Settled with the owner. Do not undo them without asking.
 - **Messages and labels have no period at the end**, though the guide asks for one.
 - **Messages sit just below the board**, in bold, centered on it, as far from it as the
   column clues above. In landscape they stay over the controls.
-- **The bar is the same everywhere**: the game's name in bold at the left
-  (How to Play on its own pages), one labeled button at the right, which is
-  How to Play on the home screen and Menu on every
-  other. No back arrow and no level, though dessen's guide asks for the arrow.
+- **The bar**: the screen's name in bold over a rule. The home screen has How to Play
+  at the right. Every other screen has the way back at the left, CrossPoint's own arrow.
+- **The selector**, at the right of the bar while a puzzle is being played, is what a
+  tap puts on an empty square: X, ? or track, in the order the page keys go round. It
+  changes nothing else: what follows on a square is the same whichever it starts at.
+  It is Track again whenever the board is opened, and is never saved.
 - **A new puzzle replaces the one in progress without asking**: New Puzzle only
   opens the picker, and nothing is lost until Play Puzzle.
 - **Puzzles are packaged at every level, not made on the reader.** Measured and
@@ -135,7 +137,7 @@ Settled with the owner. Do not undo them without asking.
   cross.
 - **The cursor** is the corner brackets round the last square tapped, or
   changed by a hold, Hint, Undo or Redo. A tap on a square with something on it only
-  brings the cursor; a tap there again changes it. An empty square takes track at once. The page keys step its square round one loop: empty, X, ?,
+  brings the cursor; a tap there again changes it. An empty square takes what the selector says at once. The page keys step its square round one loop: empty, X, ?,
   best guess, then the five other pieces. So from new track, next is the pieces
   and previous the notes, and each key takes back the other. Taps keep their own order.
   Without a cursor they do nothing. A win or leaving the

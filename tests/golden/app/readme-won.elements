@@ -1,4 +1,3 @@
-button 366,12 98x40 | Menu
 button 16,730 448x54 | New Puzzle
 text 18,171 14x34 | 1
 text 226,616 62x34 | 12:34
@@ -18,6 +17,5 @@ text 18,421 14x34 | 6
 text 75,114 14x34 | 7
 text 18,471 14x34 | 8
 text 201,578 112x34 | Clean Win
-text 382,15 66x34 | Menu
 text 175,740 129x34 | New Puzzle
-text 16,16 136x34 | Train Tracks
+text 48,16 136x34 | Train Tracks

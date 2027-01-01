@@ -10,7 +10,7 @@ hint hint waiting
 last last waiting
 last-hint last-hint waiting
 back menu waiting
-menu-button menu waiting
+back-arrow menu waiting
 replace-back menu waiting
 hold hold waiting
 hold-undone hold-undone waiting
@@ -18,6 +18,11 @@ undecided undecided waiting
 turned turned waiting
 turned-back hold waiting
 no-cursor no-cursor waiting
+select select waiting
+mode-cross-tap mode-cross-tap waiting
+mode-unknown-tap mode-unknown-tap waiting
+mode-track-tap mode-track-tap waiting
+mode-reopened mode-track-tap waiting
 wrong wrong waiting
 over over waiting
 solved solved waiting
@@ -40,4 +45,3 @@ long-result long-result waiting
 readme-new readme-new waiting
 readme-play readme-play waiting
 readme-won readme-won waiting
-select select waiting

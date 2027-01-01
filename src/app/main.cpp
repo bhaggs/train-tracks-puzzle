@@ -8,6 +8,8 @@ extern "C" {
 
 using namespace traintracks;
 
+inline void* operator new(decltype(sizeof 0), void* at) noexcept { return at; }
+
 // The stack the image asks for past its data (third_party/dessen/sdk/app.ld).
 __asm__(".globl __app_stack\n.set __app_stack, 8192\n");
 
@@ -16,6 +18,9 @@ namespace {
 // ---- State ------------------------------------------------------------------
 
 enum class Screen : uint8_t { Menu, Pick, Board, Help };
+
+// What a tap puts on an empty square.
+enum class TapMode : uint8_t { Cross, Unknown, Track };
 
 State saved;
 Puzzle puzzle;         // of the game in `saved`
@@ -32,6 +37,12 @@ Solver solver;
 Board probe;
 Screen screen = Screen::Pick;
 int helpPage = 0;
+
+// For the one thing at a time too big for the stack: a save being read, or the
+// Game a hint works on.
+alignas(4) uint8_t scratch[sizeof(State) > sizeof(Game) ? sizeof(State) : sizeof(Game)];
+
+TapMode mode = TapMode::Track;  // Track again whenever the board is opened
 int cursor = -1;    // the last square changed or tapped, which the page keys change too
 uint8_t guess = 0;  // the piece it has as automatic track
 bool ring = false;  // round the board for one frame: a hold took
@@ -102,19 +113,19 @@ void text(const Rect& r, const char* s, const int font, const int align, const i
 }
 
 // What a tap on the screen as drawn does.
-enum class Action : uint8_t { None, Back, Continue, NewPuzzle, Level, Play, Undo, Redo, Check, Hint, Help, Page };
+enum class Action : uint8_t { None, Mode, Back, Continue, NewPuzzle, Level, Play, Undo, Redo, Check, Hint, Help, Page };
 struct Target {
   Rect r;
   Action action;
   uint8_t value;
 };
-Target targets[8];
+Target targets[10];
 int targetCount = 0;
 
 void addTarget(Rect r, const Action action, const int value = 0) {
   // A control on the bottom margin owns the edge: fingers aimed at it land low.
   if (r.y + r.h >= height - kGutter - 1) r.h = height - r.y;
-  if (targetCount < 8) targets[targetCount++] = Target{r, action, static_cast<uint8_t>(value)};
+  if (targetCount < 10) targets[targetCount++] = Target{r, action, static_cast<uint8_t>(value)};
 }
 
 enum class Style : uint8_t { Outline, Chosen, Solid, Off };
@@ -127,23 +138,6 @@ void button(const Rect& r, const char* label, const Style style, const Action ac
   const int font = textWidth(label, DSN_FONT_BODY, DSN_TEXT_BOLD) + 24 > r.w ? DSN_FONT_SMALL : DSN_FONT_BODY;
   text(r, label, font, DSN_ALIGN_CENTER, style == Style::Solid ? DSN_TEXT_BOLD | DSN_TEXT_INVERTED : DSN_TEXT_BOLD);
   if (style != Style::Off) addTarget(r, action, value);
-}
-
-// The bar, the same on every screen: a bold title, one button, a rule. The title
-// is the game's name, except on the help's pages. The button is Help on the home
-// screen and the way back to it anywhere else.
-void bar(const bool home) {
-  const char* label = home ? "How to Play" : "Menu";
-  const Action action = home ? Action::Help : Action::Back;
-  const int w = textWidth(label, DSN_FONT_BODY, DSN_TEXT_BOLD) + 32;
-  const int h = barHeight - 10;
-  const Rect r{width - kGutter - w, kBarTop + (barHeight - h) / 2 - 1, w, h};
-  text({kGutter, kBarTop, r.x - 12 - kGutter, barHeight},
-       screen == Screen::Help ? "How to Play" : "Train Tracks", DSN_FONT_BODY, DSN_ALIGN_LEFT, DSN_TEXT_BOLD);
-  button(r, label, Style::Outline, action);
-  // Easier to hit than it looks: the whole corner.
-  addTarget({r.x - 12, 0, width - r.x + 12, kBarTop + barHeight}, action);
-  dsn_line(0, kBarTop + barHeight, width - 1, kBarTop + barHeight, 1, DSN_BLACK);
 }
 
 struct Grid {
@@ -189,9 +183,11 @@ void anchor(Grid& g, const Rect& room, const Pt at) {
 Pt toward(const Pt p, const int dir, const int by) { return {p.x + kDCol[dir] * by, p.y + kDRow[dir] * by}; }
 Pt middle(const Rect& r) { return {r.x + r.w / 2, r.y + r.h / 2}; }
 
+int ink = DSN_BLACK;  // what track and marks are drawn in
+
 void sleeper(const Pt at, const int dir, const int length) {
-  if (kDRow[dir]) dsn_fill(at.x - length / 2, at.y - 1, length, kRail, DSN_BLACK);
-  else dsn_fill(at.x - 1, at.y - length / 2, kRail, length, DSN_BLACK);
+  if (kDRow[dir]) dsn_fill(at.x - length / 2, at.y - 1, length, kRail, ink);
+  else dsn_fill(at.x - 1, at.y - length / 2, kRail, length, ink);
 }
 
 // Ink within half a stroke of the line a-b. All in 1/16 px.
@@ -257,15 +253,15 @@ void drawRail(const Rect& box, const uint8_t mask) {
   }
   const Pt c = middle(box);
   if (d[1] == opposite(d[0])) {
-    if (kDRow[d[0]]) dsn_fill(c.x - kRail / 2, box.y, kRail, box.h, DSN_BLACK);
-    else dsn_fill(box.x, c.y - kRail / 2, box.w, kRail, DSN_BLACK);
+    if (kDRow[d[0]]) dsn_fill(c.x - kRail / 2, box.y, kRail, box.h, ink);
+    else dsn_fill(box.x, c.y - kRail / 2, box.w, kRail, ink);
     for (const int dir : d) sleeper(toward(c, dir, box.w / 4), dir, box.w * 45 / 100);
     return;
   }
   if (curves.cell != box.w) makeCurves(box.w);
   const int corner = (kDCol[d[0]] + kDCol[d[1]] > 0 ? 1 : 0) | (kDRow[d[0]] + kDRow[d[1]] > 0 ? 2 : 0);
   dsn_bitmap(box.x, box.y, box.w, box.h, curves.bits[corner], box.h * ((box.w + 7) / 8), box.w, box.h, DSN_BITMAP_BW,
-             DSN_BITMAP_CENTER, DSN_BLACK, 0);
+             DSN_BITMAP_CENTER, ink, 0);
 }
 
 // The marks the player works with, X and ?, are one family: the same stroke
@@ -327,7 +323,7 @@ void drawMark(const Rect& box, const Mark mark) {
   if (art.cell != box.w) makeMarks(box.w);
   const int size = art.size;
   dsn_bitmap(box.x + (box.w - size + 1) / 2, box.y + (box.h - size + 1) / 2, size, size, art.bits[static_cast<int>(mark)],
-             size * ((size + 7) / 8), size, size, DSN_BITMAP_BW, DSN_BITMAP_CENTER, DSN_BLACK, 0);
+             size * ((size + 7) / 8), size, size, DSN_BITMAP_BW, DSN_BITMAP_CENTER, ink, 0);
 }
 
 // CHECK's mark: a notch in the corner, clear of a curve's sleepers.
@@ -406,6 +402,67 @@ void drawBoard(const Grid& g, const Puzzle& p, const Board& b, const uint8_t* wr
   }
 }
 
+// The selector: what a tap puts on an empty square, in the order the page keys
+// go round. One outline, the chosen part solid.
+constexpr int kModeWidth = 56;
+
+void drawModes(const int cell) {
+  const Rect all{width - kGutter - 3 * kModeWidth, kBarTop + 2, 3 * kModeWidth, barHeight - 6};
+  for (int k = 0; k < 3; ++k) {
+    const Rect r{all.x + k * kModeWidth, all.y, kModeWidth, all.h};
+    const bool chosen = static_cast<int>(mode) == k;
+    if (chosen) {
+      // Round only where the outline is.
+      const int square = k == 1 ? r.w : r.w / 2;
+      if (k != 1) dsn_fill_round(r.x, r.y, r.w, r.h, DSN_BLACK, r.h / 2, 15);
+      dsn_fill(k == 0 ? r.x + r.w - square : r.x, r.y, square, r.h, DSN_BLACK);
+    }
+    if (k) dsn_fill(r.x - 1, r.y, 2, r.h, DSN_BLACK);
+    ink = chosen ? DSN_WHITE : DSN_BLACK;
+    const Pt c = middle(r);
+    // The marks at the size the board has them, so they are worked out once.
+    if (k == 2) drawRail({c.x - 17, c.y - 17, 34, 34}, dirBit(kEast) | dirBit(kWest));
+    else drawMark({c.x - cell / 2, c.y - cell / 2, cell, cell}, k ? Mark::Unknown : Mark::Cross);
+    ink = DSN_BLACK;
+    // Easier to hit than it looks: up to the edge of the screen.
+    addTarget({r.x - (k ? 0 : 8), 0, r.w + (k == 1 ? 0 : k ? width - r.x - r.w : 8), kBarTop + barHeight}, Action::Mode, k);
+  }
+  dsn_stroke(all.x, all.y, all.w, all.h, DSN_BLACK, 2, all.h / 2, 15);
+}
+
+// CrossPoint's own back arrow, line for line: 20 pixels square, about `c`.
+void drawBack(const Pt c) {
+  const int x = c.x - 10, y = c.y - 1;
+  dsn_fill(x, y, 21, 2, DSN_BLACK);
+  for (int k = 1; k < 10; ++k) {
+    dsn_fill(x + k, y - k, k < 9 ? 4 : 3, 1, DSN_BLACK);
+    dsn_fill(x + k, y + 1 + k, k < 9 ? 4 : 3, 1, DSN_BLACK);
+  }
+}
+
+// The bar: a bold title over a rule. The home screen has How to Play at the
+// right, and every other screen the way back at the left.
+void bar(const bool home) {
+  const char* title = screen == Screen::Help ? "How to Play" : "Train Tracks";
+  int left = kGutter;
+  if (home) {
+    const char* label = "How to Play";
+    const int w = textWidth(label, DSN_FONT_BODY, DSN_TEXT_BOLD) + 32;
+    const int h = barHeight - 10;
+    const Rect r{width - kGutter - w, kBarTop + (barHeight - h) / 2 - 1, w, h};
+    button(r, label, Style::Outline, Action::Help);
+    // Easier to hit than it looks: the whole corner.
+    addTarget({r.x - 12, 0, width - r.x + 12, kBarTop + barHeight}, Action::Help);
+  } else {
+    drawBack({kGutter + 10, kBarTop + barHeight / 2});
+    left += 20 + 12;
+    addTarget({0, 0, left + 40, kBarTop + barHeight}, Action::Back);
+  }
+  text({left, kBarTop, textWidth(title, DSN_FONT_BODY, DSN_TEXT_BOLD) + 8, barHeight}, title, DSN_FONT_BODY,
+       DSN_ALIGN_LEFT, DSN_TEXT_BOLD);
+  dsn_line(0, kBarTop + barHeight, width - 1, kBarTop + barHeight, 1, DSN_BLACK);
+}
+
 // ---- Screens ----------------------------------------------------------------
 
 int buttonHeight() { return bodyLine + 20; }
@@ -477,6 +534,7 @@ void drawPlay() {
     button(controlRow(0), "New Puzzle", Style::Solid, Action::NewPuzzle);
     return;
   }
+  drawModes(g.cell);
   text(message(g, 0), saveFailed ? "Could not save to the card" : notice, DSN_FONT_BODY, DSN_ALIGN_CENTER,
        DSN_TEXT_BOLD);
   button(part(controlRow(1), 0, 2), "Check", Style::Outline, Action::Check);
@@ -656,7 +714,7 @@ void load() {
   int n = dsn_config_path("puzzles.bin", path, sizeof path);
   bankReady = n > 0 && dsn_fs_read_at(path, n, 0, header, kBankHeader) == kBankHeader && readBankHeader(header, bank);
 
-  static State read;
+  State& read = *new (scratch) State;
   for (unsigned k = 1; k <= 2; ++k) {
     n = dsn_config_path(saveName(k), path, sizeof path);
     if (n > 0 && validState(read, dsn_fs_read_at(path, n, 0, &read, sizeof read)) && read.sequence > saved.sequence) {
@@ -699,6 +757,7 @@ void play() {
   saved.solved = 0;
   for (uint8_t& m : saved.marked) m = 0;
   cursor = -1;
+  mode = TapMode::Track;
   notice[0] = 0;
   screen = Screen::Board;
 }
@@ -731,7 +790,7 @@ void check() {
 
 // HINT's answer is a Game's to apply, and the app keeps its game in State.
 void hint() {
-  static Game game;
+  Game& game = *new (scratch) Game;
   game.puzzle = puzzle;
   game.board = saved.board;
   const Hint found = findHint(puzzle, saved.board, solver);
@@ -762,6 +821,10 @@ void tick() {
 bool act(const Action action, const int value, bool& leave) {
   const bool live = screen == Screen::Board && !saved.solved;
   switch (action) {
+    case Action::Mode:
+      if (!live || value == static_cast<int>(mode)) return false;
+      mode = static_cast<TapMode>(value);
+      return true;
     case Action::Help:
       helpPage = 0;
       screen = Screen::Help;
@@ -784,6 +847,7 @@ bool act(const Action action, const int value, bool& leave) {
       return true;
     case Action::Continue:
       cursor = -1;
+      mode = TapMode::Track;
       screen = Screen::Board;
       return true;
     case Action::NewPuzzle:
@@ -836,7 +900,12 @@ bool touch(const int x, const int y, const bool held, bool& leave) {
         select(cell);
         return true;
       }
-      if (!(held ? holdCell : tapCell)(saved.board, puzzle, row, col)) return false;
+      bool took;
+      if (held) took = holdCell(saved.board, puzzle, row, col);
+      else if (saved.board.cell[cell] != kEmpty || mode == TapMode::Track) took = tapCell(saved.board, puzzle, row, col);
+      else if (mode == TapMode::Cross) took = setCell(saved.board, puzzle, row, col, kCross);
+      else took = setCell(saved.board, puzzle, row, col, kTrack, kPinUnknown);
+      if (!took) return false;
       afterMove(cell);
       ring = held && !saved.solved;
       return true;

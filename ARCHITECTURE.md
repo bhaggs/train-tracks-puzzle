@@ -70,7 +70,7 @@ diagonal lines are uneven on the reader. See
 ## Limits
 
 - There is no standard library, heap, exceptions, RTTI or floating point.
-- Code, data and stack share one block of memory: about 61 KB now, and at most
+- Code, data and stack share one block of memory: about 63 KB now, and at most
   64 KB with the SDK's linker script.
 - Code is interpreted. On an EEGO A4 it runs at very roughly 2 to 3 million
   instructions a second, so work done after a move should stay well under a

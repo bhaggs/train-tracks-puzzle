@@ -15,16 +15,20 @@ walk hint fs=fixtures/hard expect="1 hint used" : @Continue @Hint
 walk last fs=fixtures/last expect="Undo" : @Continue
 walk last-hint fs=fixtures/last expect="Last move is yours" : @Continue @Hint
 walk back fs=fixtures/hard expect="Continue" : @Continue b
-walk menu-button fs=fixtures/hard expect="Continue" : @Continue @Menu
-walk replace-back fs=fixtures/hard expect="Continue" : @"New Puzzle" @Menu
+walk back-arrow fs=fixtures/hard expect="Continue" : @Continue t26,28
+walk replace-back fs=fixtures/hard expect="Continue" : @"New Puzzle" t26,28
 walk hold fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue T438,505
 check "Could not save to the card" is missing
 walk hold-undone fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue T438,505 @Undo
 walk undecided fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue t438,505 t438,505
 walk turned fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue t438,505 n
 walk turned-back fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue t438,505 p p
-walk no-cursor fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue t438,505 @Menu @Continue n
+walk no-cursor fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue t438,505 t26,28 @Continue n
 walk select fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue t438,303
+walk mode-cross-tap fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue t324,28 t438,505 t438,465
+walk mode-unknown-tap fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue t380,28 t438,505
+walk mode-track-tap fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue t324,28 t436,28 t438,505
+walk mode-reopened fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue t324,28 t26,28 @Continue t438,505
 walk wrong fs=fixtures/hard sizes=480x800 expect="1 wrong" : @Continue t358,425 @Check
 walk over fs=fixtures/hard sizes=480x800 expect="Undo" : @Continue t358,184
 walk over-a4 fs=fixtures/hard sizes=552x768 expect="Undo" : @Continue t395,145
@@ -42,7 +46,7 @@ walk help-3 fs=fixtures/new expect="to cross out" : @"How to Play" @Next @Next
 walk help-4 fs=fixtures/new expect="Shaded number" : @"How to Play" @Next @Next @Next
 walk help-previous fs=fixtures/new expect="Connect the stations" : @"How to Play" @Next @Previous
 walk help-done fs=fixtures/new expect="Play Puzzle" : @"How to Play" @Next @Next @Next @"Got It"
-walk help-menu fs=fixtures/hard expect="Continue" : @"How to Play" @Next @Menu
+walk help-menu fs=fixtures/hard expect="Continue" : @"How to Play" @Next t26,28
 walk help-back fs=fixtures/hard expect="Continue" : @"How to Play" b
 walk long-result fs=fixtures/last-hard sizes=480x800 expect="10:12:34, 12 hints, 13 checks" : @Continue t77,184
 walk long-result-a4 fs=fixtures/last-hard sizes=552x768 expect="10:12:34, 12 hints, 13 checks" : @Continue t79,144
