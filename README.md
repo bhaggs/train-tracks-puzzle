@@ -155,11 +155,11 @@ firmware.
 [ARCHITECTURE.md](ARCHITECTURE.md) explains how the game is built and how to
 build and test it yourself.
 
+## License
+
+Released under the [MIT license](LICENSE). Copyright (c) 2026-2027 Bryan Haggerty.
+
 ## Credits
 
 Created by [Bryan Haggerty](https://bryanhaggerty.com). Built with AI coding agents
 under his direction and review.
-
-## License
-
-Released under the [MIT license](LICENSE). Copyright (c) 2026-2027 Bryan Haggerty.
