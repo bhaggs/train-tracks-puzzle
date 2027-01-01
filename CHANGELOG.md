@@ -4,6 +4,8 @@ What changed for players in each version of Train Tracks Puzzle.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-31
+
 ### Added
 
 - A selector at the top of the board picks what a tap puts on an empty square: a cross, a
