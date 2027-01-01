@@ -9,10 +9,9 @@ text 73,415 14x34 | 2
 text 265,223 14x34 | 3
 text 73,351 14x34 | 3
 text 208,688 63x34 | 3 of 4
-text 149,135 181x34 | Hold empty box
+text 112,577 256x34 | ? means possible track
+text 96,115 288x34 | Choose what a tap places
 text 48,16 134x34 | How to Play
 text 327,740 54x34 | Next
 text 76,740 99x34 | Previous
-text 130,543 219x34 | Tap again to mark ?
-text 145,577 189x34 | as possible track
-text 172,169 136x34 | to cross out
+text 142,543 195x34 | X means no track

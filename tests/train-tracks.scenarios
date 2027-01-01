@@ -42,7 +42,7 @@ walk marks-hard fs=fixtures/marks-hard expect="Undo" : @Continue
 walk ten fs=fixtures/ten expect="10" : @Continue
 walk help-1 fs=fixtures/new expect="Connect the stations" : @"How to Play"
 walk help-2 fs=fixtures/new expect="Hold to clear" : @"How to Play" @Next
-walk help-3 fs=fixtures/new expect="to cross out" : @"How to Play" @Next @Next
+walk help-3 fs=fixtures/new expect="Choose what a tap places" : @"How to Play" @Next @Next
 walk help-4 fs=fixtures/new expect="Shaded number" : @"How to Play" @Next @Next @Next
 walk help-previous fs=fixtures/new expect="Connect the stations" : @"How to Play" @Next @Previous
 walk help-done fs=fixtures/new expect="Play Puzzle" : @"How to Play" @Next @Next @Next @"Got It"

@@ -127,12 +127,14 @@ Settled with the owner. Do not undo them without asking.
   opens the picker, and nothing is lost until Play Puzzle.
 - **Puzzles are packaged at every level, not made on the reader.** Measured and
   decided; ARCHITECTURE.md has the times.
-- **How to Play** is four short lessons on one small board. In portrait the board
+- **How to Play** is four short lessons on one small board. It leaves the page keys and
+  holding to cross out to the README: not every reader has the keys, and the hold is a
+  shortcut. In portrait the board
   itself, not the board with its numbers, is centered on the screen, and it
   stays still while its marks change. Keep them true when a
   control or a clue's look changes.
 - **Given squares show their real piece of track.**
-- **Tap** lays track, then steps through the pieces in a fixed order; it never
+- **Tap** places what the selector says, then steps through `?` and the pieces in a fixed order; it never
   clears a square. **Hold** crosses out an empty square, or clears track or a
   cross.
 - **The cursor** is the corner brackets round the last square tapped, or

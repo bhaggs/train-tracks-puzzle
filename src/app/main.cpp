@@ -406,11 +406,12 @@ void drawBoard(const Grid& g, const Puzzle& p, const Board& b, const uint8_t* wr
 // go round. One outline, the chosen part solid.
 constexpr int kModeWidth = 56;
 
-void drawModes(const int cell) {
-  const Rect all{width - kGutter - 3 * kModeWidth, kBarTop + 2, 3 * kModeWidth, barHeight - 6};
+// `cell` is the board's square. Not `live`, it is a picture of itself.
+void drawModes(const Pt at, const int cell, const TapMode shown, const bool live) {
+  const Rect all{at.x, at.y, 3 * kModeWidth, barHeight - 6};
   for (int k = 0; k < 3; ++k) {
     const Rect r{all.x + k * kModeWidth, all.y, kModeWidth, all.h};
-    const bool chosen = static_cast<int>(mode) == k;
+    const bool chosen = static_cast<int>(shown) == k;
     if (chosen) {
       // Round only where the outline is.
       const int square = k == 1 ? r.w : r.w / 2;
@@ -424,6 +425,7 @@ void drawModes(const int cell) {
     if (k == 2) drawRail({c.x - 17, c.y - 17, 34, 34}, dirBit(kEast) | dirBit(kWest));
     else drawMark({c.x - cell / 2, c.y - cell / 2, cell, cell}, k ? Mark::Unknown : Mark::Cross);
     ink = DSN_BLACK;
+    if (!live) continue;
     // Easier to hit than it looks: up to the edge of the screen.
     addTarget({r.x - (k ? 0 : 8), 0, r.w + (k == 1 ? 0 : k ? width - r.x - r.w : 8), kBarTop + barHeight}, Action::Mode, k);
   }
@@ -534,7 +536,7 @@ void drawPlay() {
     button(controlRow(0), "New Puzzle", Style::Solid, Action::NewPuzzle);
     return;
   }
-  drawModes(g.cell);
+  drawModes({width - kGutter - 3 * kModeWidth, kBarTop + 2}, g.cell, mode, true);
   text(message(g, 0), saveFailed ? "Could not save to the card" : notice, DSN_FONT_BODY, DSN_ALIGN_CENTER,
        DSN_TEXT_BOLD);
   button(part(controlRow(1), 0, 2), "Check", Style::Outline, Action::Check);
@@ -593,8 +595,8 @@ constexpr Lesson kLessons[] = {
      "TG.."
      "...."
      "...."},
-    {{"Hold empty box", "to cross out", nullptr},
-     {"Tap again to mark ?", "as possible track"},
+    {{"Choose what a tap places", nullptr, nullptr},  // and the selector
+     {"X means no track", "? means possible track"},
      // Crossed where the numbers say: column 1's track is the station's
      // square, and row 4 has none.
      "x?T."
@@ -660,15 +662,22 @@ void drawHelp() {
     g.cell = clamp(2 * (least < across ? least : across) / g.n, 0, kMaxCell);
     anchor(g, room, {width / 2, height / 2});
   }
-  drawBoard(g, example, probe, nullptr, -1);
-  const int lines = lesson.above[2] ? 3 : 2;
+  // The cursor on the page about tapping, and the selector on its own.
+  drawBoard(g, example, probe, nullptr, helpPage == 1 ? cellIndex(0, 2) : -1);
+  const int lines = lesson.above[2] ? 3 : lesson.above[1] ? 2 : 1;
+  const int modes = helpPage == 2 ? barHeight + 4 : 0;  // its height, and a gap
+  const auto selector = [&](const int x, const int y) {
+    if (modes) drawModes({x - 3 * kModeWidth / 2, y}, g.cell, TapMode::Cross, false);
+  };
   if (wide()) {
     const int y = room.y + (count.y - room.y - 6 * bodyLine) / 2;
     sentence(lesson.above, foot.x, y, foot.w);
-    sentence(lesson.below, foot.x, y + (lines + 1) * bodyLine, foot.w);
+    selector(foot.x + foot.w / 2, y + lines * bodyLine + 10);
+    sentence(lesson.below, foot.x, y + (lines + 1) * bodyLine + modes, foot.w);
   } else {
     const Rect under = message(g, 0);
-    sentence(lesson.above, under.x, g.colClueY - kLift - lines * bodyLine, under.w);
+    sentence(lesson.above, under.x, g.colClueY - kLift - modes - lines * bodyLine, under.w);
+    selector(width / 2, g.colClueY - kLift - modes + 10);
     sentence(lesson.below, under.x, under.y, under.w);
   }
 

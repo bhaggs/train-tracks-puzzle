@@ -66,26 +66,49 @@ The game shows the basics on four screens, under **How to Play**:
 
 | 1 | 2 | 3 | 4 |
 |---|---|---|---|
-| ![Connect the stations with a continuous set of train tracks. Numbers indicate tracks per column or row.](tests/golden/app/help-1.png) | ![Tap to lay track, again to change it. Hold to clear.](tests/golden/app/help-2.png) | ![Hold empty box to cross out. Tap again to mark ? as possible track.](tests/golden/app/help-3.png) | ![Outlined number means met. Shaded number means too many.](tests/golden/app/help-4.png) |
+| ![Connect the stations with a continuous set of train tracks. Numbers indicate tracks per column or row.](tests/golden/app/help-1.png) | ![Tap to lay track, again to change it. Hold to clear.](tests/golden/app/help-2.png) | ![Choose what a tap places. X means no track. ? means possible track.](tests/golden/app/help-3.png) | ![Outlined number means met. Shaded number means too many.](tests/golden/app/help-4.png) |
 
 | To | Do this |
 |---|---|
-| Lay track | Tap an empty square |
+| Choose what a tap places | Pick X, `?` or track at the top of the screen |
+| Place it | Tap an empty square |
 | Select a square with something on it | Tap it |
-| Change the piece | Tap the selected square again: first a `?`, then each piece in turn |
-| Cross out a square with no track | Hold an empty square |
-| Turn a cross into possible track (`?`) | Select it, then tap it again |
+| Change the selected square | Tap it again, or use the page buttons |
 | Clear a square | Hold it |
+| Cross out a square without switching to X | Hold an empty square |
+
+Use X for a square that has no track, and `?` for one that has track when you do not
+know which piece yet. Marking those first is a quick way to start a puzzle. The choice
+at the top goes back to track each time you open a puzzle.
 
 Corner brackets show the selected square, which is the last one you tapped or
-changed. On a reader with page buttons, one
-steps that square through the other pieces, and the other through `?`, a cross and
-empty.
-
-The border flashes when a hold has worked. A number gets an outline when its row
+changed. The border flashes when a hold has worked. A number gets an outline when its row
 or column has the right amount of track, and shading when it has too much.
 
-If you get stuck:
+### Changing a square
+
+New track starts as the game's best guess, the piece that fits the track around it.
+If that is not the one you want, there are two ways to change the selected square.
+
+**The page buttons**, if your reader has them, step through everything a square can be,
+in one loop:
+
+> empty → X → `?` → best guess → the five other pieces → empty
+
+From the best guess, forward goes to the other pieces, and back goes to `?`, X and empty.
+If you go too far, the other button takes you back. Let the screen update before you
+press again, because the reader can miss a quick press.
+
+**Tapping** goes one way, and never to X or empty:
+
+> X → `?` → each of the six pieces → `?`
+
+Tapping the best guess also goes to `?` first. Hold the square to clear it.
+
+What you chose at the top only decides where an empty square starts. The order after
+that is the same.
+
+### Help along the way
 
 - **Check** marks the corner of each square that is wrong. The marks stay until
   you press Check again.

@@ -14,6 +14,7 @@ What changed for players in each version of Train Tracks Puzzle.
 ### Changed
 
 - A back arrow at the top left replaces the Menu button
+- How to Play shows the selector, and what X and `?` mean
 - The first tap on a square with something on it selects it, and the next changes it
 - The page buttons no longer undo and redo; use the buttons on screen
 - Undo takes back all your changes in a row to the same square at once
