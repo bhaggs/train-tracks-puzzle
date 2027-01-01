@@ -281,15 +281,15 @@ int main(int argc, char** argv) {
         const int sx = x0 + colOf(i) * cell + cell / 2, sy = y0 + rowOf(i) * cell + cell / 2;
         const auto away = [&] { r.send(DSN_EV_BACK), r.tap(240, upper); };
         r.tap(sx, sy, DSN_EV_LONG_PRESS);
-        for (const int pin : {0, static_cast<int>(kPinUnknown), static_cast<int>(kPieces[0])}) {
+        const std::pair<int, int> steps[] = {{kCross, 0}, {kTrack, kPinUnknown}, {kTrack, 0}};
+        for (const auto& want : steps) {
           away();
           const auto was = now();
           r.tap(sx, sy);
           CHECK(r.frames == 1 && now() == was);
           r.tap(sx, sy);
           CHECK(now() != was && r.state().board.cell[i] == kTrack);
-          if (pin == 0) CHECK(was.first == kCross);
-          else CHECK(was.second == pin);
+          CHECK(was == want);
         }
         // And the page keys work from there.
         away();

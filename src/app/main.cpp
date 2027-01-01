@@ -909,11 +909,11 @@ bool touch(const int x, const int y, const bool held, bool& leave) {
         select(cell);
         return true;
       }
-      bool took;
-      if (held) took = holdCell(saved.board, puzzle, row, col);
-      else if (saved.board.cell[cell] != kEmpty || mode == TapMode::Track) took = tapCell(saved.board, puzzle, row, col);
-      else if (mode == TapMode::Cross) took = setCell(saved.board, puzzle, row, col, kCross);
-      else took = setCell(saved.board, puzzle, row, col, kTrack, kPinUnknown);
+      // And a tap on the cursor's is the page key forward.
+      if (!held && cell == cursor && saved.board.cell[cell] != kEmpty) return turn(1, leave);
+      const bool took = held ? holdCell(saved.board, puzzle, row, col)
+                             : setCell(saved.board, puzzle, row, col, mode == TapMode::Cross ? kCross : kTrack,
+                                       mode == TapMode::Unknown ? kPinUnknown : 0);
       if (!took) return false;
       afterMove(cell);
       ring = held && !saved.solved;

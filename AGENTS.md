@@ -134,17 +134,15 @@ Settled with the owner. Do not undo them without asking.
   stays still while its marks change. Keep them true when a
   control or a clue's look changes.
 - **Given squares show their real piece of track.**
-- **Tap** places what the selector says, then steps through `?` and the pieces in a fixed order; it never
-  clears a square. **Hold** crosses out an empty square, or clears track or a
-  cross.
-- **The cursor** is the corner brackets round the last square tapped, or
-  changed by a hold, Hint, Undo or Redo. A tap on a square with something on it only
-  brings the cursor; a tap there again changes it. An empty square takes what the selector says at once. The page keys step its square round one loop: empty, X, ?,
-  best guess, then the five other pieces. So from new track, next is the pieces
-  and previous the notes, and each key takes back the other. Taps keep their own order.
-  Without a cursor they do nothing. A win or leaving the
-  board removes it. Some touch readers have no page keys, so they are only ever
-  a shortcut.
+- **All a square can be is one loop**: empty, X, `?`, best guess, then the five other
+  pieces. **Tap** on an empty square places what the selector says, and a tap on the
+  cursor's square is one step forward. The page keys step it both ways: from new track,
+  next is the pieces and previous the notes, and each key takes back the other.
+- **Hold** crosses out an empty square, or clears track or a cross.
+- **The cursor** is the corner brackets round the last square tapped, or changed by a
+  hold, Hint, Undo or Redo. A tap on another square with something on it only brings the
+  cursor. Without one the page keys do nothing. A win or leaving the board removes it.
+  Some touch readers have no page keys, so they are only ever a shortcut.
 - **Changes in a row to one square are one move** to Undo, and none if they end
   where they began.
 - **A hold that changes a square flashes a ring round the board**: one frame with

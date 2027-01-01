@@ -88,25 +88,20 @@ or column has the right amount of track, and shading when it has too much.
 ### Changing a square
 
 New track starts as the game's best guess, the piece that fits the track around it.
-If that is not the one you want, there are two ways to change the selected square.
+If that is not the one you want, tap the square again to try the next piece.
 
-**The page buttons**, if your reader has them, step through everything a square can be,
-in one loop:
+Everything a square can be is one loop:
 
 > empty → X → `?` → best guess → the five other pieces → empty
 
-From the best guess, forward goes to the other pieces, and back goes to `?`, X and empty.
-If you go too far, the other button takes you back. Let the screen update before you
-press again, because the reader can miss a quick press.
+- **A tap** on the selected square goes forward one step. After the last piece, the square
+  is empty, and the next tap places what you chose at the top.
+- **The page buttons**, if your reader has them, go both ways. From the best guess,
+  forward goes to the other pieces, and back goes to `?`, X and empty. If you go too far,
+  the other button takes you back.
 
-**Tapping** goes one way, and never to X or empty:
-
-> X → `?` → each of the six pieces → `?`
-
-Tapping the best guess also goes to `?` first. Hold the square to clear it.
-
-What you chose at the top only decides where an empty square starts. The order after
-that is the same.
+Let the screen update before you press a page button again, because the reader can miss
+a quick press.
 
 ### Help along the way
 

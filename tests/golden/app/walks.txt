@@ -45,3 +45,4 @@ long-result long-result waiting
 readme-new readme-new waiting
 readme-play readme-play waiting
 readme-won readme-won waiting
+tapped-again turned waiting

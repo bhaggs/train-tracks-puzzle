@@ -581,26 +581,6 @@ inline int pieceIndex(const uint8_t piece) {
   return -1;
 }
 
-// A tap. An empty square becomes track with an automatic piece; the next tap
-// leaves its piece undecided, and each tap after that steps through the six
-// pieces in kPieces order, always the same whatever is around the square, so
-// a piece is always the same number of taps from the question mark. After
-// the last piece the square is undecided again. A tap never clears a square:
-// that is the hold's job. A tap on a cross goes straight to undecided track,
-// the quick way to say "track here" about a square once ruled out. Givens are
-// refused.
-inline bool tapCell(Board& b, const Puzzle& p, const int row, const int col) {
-  if (!inside(p, row, col)) return false;
-  const int i = cellIndex(row, col);
-  if (p.given[i]) return false;
-  if (b.cell[i] == kEmpty) return setCell(b, p, row, col, kTrack, 0);
-  if (b.cell[i] == kCross) return setCell(b, p, row, col, kTrack, kPinUnknown);
-  const uint8_t chosen = b.pin[i];
-  if (chosen == 0) return setCell(b, p, row, col, kTrack, kPinUnknown);
-  const int next = chosen == kPinUnknown ? 0 : pieceIndex(chosen) + 1;
-  return setCell(b, p, row, col, kTrack, next >= 0 && next < 6 ? kPieces[next] : kPinUnknown);
-}
-
 // The piece a square has, or would have, as automatic track. `work` is scratch.
 inline uint8_t guessPiece(const Board& b, const Puzzle& p, const int i, Board& work) {
   uint8_t shapes[kMaxCells];
@@ -611,7 +591,7 @@ inline uint8_t guessPiece(const Board& b, const Puzzle& p, const int i, Board& w
   return shapes[i];
 }
 
-// A page key, `by` 1 or -1. All a square can be is one loop: empty, cross,
+// A page key, `by` 1 or -1, or a tap on the selected square, 1. All a square can be is one loop: empty, cross,
 // undecided, automatic track, then the five pieces other than `guess`, which is
 // what the automatic one shows. From new track, one way is the pieces and the
 // other the notes, and each key takes back the other.

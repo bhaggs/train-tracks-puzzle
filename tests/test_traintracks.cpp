@@ -191,6 +191,12 @@ int bruteCount(const Puzzle& p) {
 
 // --- tests -----------------------------------------------------------------
 
+// A tap: track on an empty square, and on any other its next step.
+bool tap(Board& b, const Puzzle& p, const int r, const int c) {
+  if (inside(p, r, c) && b.cell[cellIndex(r, c)] == kEmpty) return setCell(b, p, r, c, kTrack);
+  return stepCell(b, p, r, c, 1, kPieces[0]);
+}
+
 void testBuildFromPath() {
   // 4x4: in at the top of column 1, down, right, down to the bottom of col 2.
   //   . S . .
@@ -232,36 +238,26 @@ void testTapCycleAndGivens() {
 
   // First tap: track, still automatic.
   const int i = cellIndex(1, 1);
-  CHECK(tapCell(b, p, 1, 1) && b.cell[i] == kTrack && b.pin[i] == 0);
-  // The next tap leaves it undecided, each further tap is the next piece in
-  // kPieces order, and after the last it is undecided again: a tap never
-  // clears a square.
-  CHECK(tapCell(b, p, 1, 1) && b.cell[i] == kTrack && b.pin[i] == kPinUnknown);
-  int taps = 0;
-  while (taps < 10) {
-    CHECK(tapCell(b, p, 1, 1));
-    ++taps;
-    CHECK(b.cell[i] == kTrack);
-    if (b.pin[i] == kPinUnknown) break;
-    CHECK(b.pin[i] == kPieces[taps - 1]);
-  }
-  CHECK(b.cell[i] == kTrack && b.pin[i] == kPinUnknown);
-  CHECK(taps == 7);
+  CHECK(tap(b, p, 1, 1) && b.cell[i] == kTrack && b.pin[i] == 0);
+  // Each further tap is another piece, and after the last the square is empty.
+  for (int k = 1; k < 6; ++k) CHECK(tap(b, p, 1, 1) && b.cell[i] == kTrack && b.pin[i] == kPieces[k]);
+  CHECK(tap(b, p, 1, 1) && b.cell[i] == kEmpty);
+  CHECK(tap(b, p, 1, 1));
 
   // A hold clears track or a cross, and crosses an empty square.
   CHECK(holdCell(b, p, 1, 1) && b.cell[i] == kEmpty && b.pin[i] == 0);
   CHECK(holdCell(b, p, 1, 1) && b.cell[i] == kCross);
   CHECK(holdCell(b, p, 1, 1) && b.cell[i] == kEmpty);
-  CHECK(tapCell(b, p, 1, 1) && tapCell(b, p, 1, 1) && b.pin[i] != 0);
+  CHECK(tap(b, p, 1, 1) && tap(b, p, 1, 1) && b.pin[i] != 0);
   CHECK(holdCell(b, p, 1, 1) && b.cell[i] == kEmpty && b.pin[i] == 0);
   // A tap on a cross lays track over it, its piece undecided.
   CHECK(holdCell(b, p, 1, 1) && b.cell[i] == kCross);
-  CHECK(tapCell(b, p, 1, 1) && b.cell[i] == kTrack && b.pin[i] == kPinUnknown);
+  CHECK(tap(b, p, 1, 1) && b.cell[i] == kTrack && b.pin[i] == kPinUnknown);
 
-  CHECK(!tapCell(b, p, 0, 1) && b.cell[cellIndex(0, 1)] == kTrack);  // given: locked
+  CHECK(!tap(b, p, 0, 1) && b.cell[cellIndex(0, 1)] == kTrack);  // given: locked
   CHECK(!holdCell(b, p, 0, 1) && b.cell[cellIndex(0, 1)] == kTrack);
-  CHECK(!tapCell(b, p, 3, 0));  // outside a 3x3
-  CHECK(!tapCell(b, p, -1, 0));
+  CHECK(!tap(b, p, 3, 0));  // outside a 3x3
+  CHECK(!tap(b, p, -1, 0));
   CHECK(!holdCell(b, p, 3, 0));
 }
 
@@ -274,15 +270,15 @@ void testUndoRedo() {
   CHECK(!canUndo(b) && !canRedo(b) && undo(b) < 0 && redo(b) < 0);
 
   holdCell(b, p, 2, 3);  // a cross
-  tapCell(b, p, 2, 3);   // track laid over it
-  tapCell(b, p, 5, 5);
+  tap(b, p, 2, 3);   // track laid over it
+  tap(b, p, 5, 5);
   CHECK(b.cell[cellIndex(2, 3)] == kTrack && b.cell[cellIndex(5, 5)] == kTrack);
   CHECK(undo(b) == cellIndex(5, 5) && b.cell[cellIndex(5, 5)] == kEmpty);
   CHECK(undo(b) == cellIndex(2, 3) && b.cell[cellIndex(2, 3)] == kEmpty);  // both changes at once
   CHECK(canRedo(b));
   CHECK(redo(b) == cellIndex(2, 3) && b.cell[cellIndex(2, 3)] == kTrack);
   // A new move drops the redo branch.
-  CHECK(tapCell(b, p, 0, 7));
+  CHECK(tap(b, p, 0, 7));
   CHECK(!canRedo(b) && redo(b) < 0);
   CHECK(b.cell[cellIndex(5, 5)] == kEmpty);
   // ...and the dropped move is gone from the history, not hidden in it.
@@ -290,15 +286,15 @@ void testUndoRedo() {
   CHECK(undo(b) == cellIndex(2, 3) && b.cell[cellIndex(2, 3)] == kEmpty);
   CHECK(undo(b) < 0);
   // Back where it began, a square leaves no move, only the one before it.
-  tapCell(b, p, 5, 5);
-  tapCell(b, p, 2, 3);
-  tapCell(b, p, 2, 3);
+  tap(b, p, 5, 5);
+  tap(b, p, 2, 3);
+  tap(b, p, 2, 3);
   holdCell(b, p, 2, 3);
   CHECK(!canRedo(b) && undo(b) == cellIndex(5, 5) && !canUndo(b));
   // Another square between, and a square's changes are two moves.
-  tapCell(b, p, 5, 5);
-  tapCell(b, p, 2, 3);
-  tapCell(b, p, 5, 5);
+  tap(b, p, 5, 5);
+  tap(b, p, 2, 3);
+  tap(b, p, 5, 5);
   CHECK(undo(b) == cellIndex(5, 5) && b.cell[cellIndex(5, 5)] == kTrack && b.pin[cellIndex(5, 5)] == 0);
   CHECK(undo(b) == cellIndex(2, 3) && undo(b) == cellIndex(5, 5) && undo(b) < 0);
 
@@ -313,7 +309,7 @@ void testUndoRedo() {
   for (int m = 0; m < 100; ++m) {
     const int r = 2 + (m * 7) % 8;
     const int c = (m * 3) % 10;
-    CHECK(tapCell(b, open, r, c));
+    CHECK(tap(b, open, r, c));
     if (m == 35) snapshot = b;
   }
   int undone = 0;
@@ -555,9 +551,8 @@ void testInferShapes() {
   }
 }
 
-// Tapping a track square steps through the six pieces in kPieces order,
-// whatever surrounds it, then back to undecided.
-void testTapVisitsEveryPiece() {
+// The loop a square goes round, whatever surrounds it.
+void testTheLoopHasEverything() {
   Rng rng{77};
   for (int t = 0; t < 400; ++t) {
     Puzzle p;
@@ -577,11 +572,8 @@ void testTapVisitsEveryPiece() {
     const int i = cellIndex(r, c);
     if (p.given[i]) continue;
     b.cell[i] = kEmpty;
-    CHECK(tapCell(b, p, r, c) && b.pin[i] == 0);
-    CHECK(tapCell(b, p, r, c) && b.pin[i] == kPinUnknown);
-    for (int k = 0; k < 6; ++k) CHECK(tapCell(b, p, r, c) && b.cell[i] == kTrack && b.pin[i] == kPieces[k]);
-    CHECK(tapCell(b, p, r, c) && b.cell[i] == kTrack && b.pin[i] == kPinUnknown);
-    // The page keys: one loop of everything, the same both ways, with no two alike.
+    CHECK(tap(b, p, r, c) && b.pin[i] == 0);
+    // One loop of everything, the same both ways, with no two alike.
     Board work;
     const uint8_t guess = guessPiece(b, p, i, work);
     CHECK(pieceIndex(guess) >= 0);
@@ -600,7 +592,7 @@ void testTapVisitsEveryPiece() {
     for (int k = 8; k >= 0; --k) CHECK(stepCell(b, p, r, c, -1, guess) && now() == loop[k]);
     std::sort(loop.begin(), loop.end());
     CHECK(std::unique(loop.begin(), loop.end()) - loop.begin() == 9);
-    // The guess itself, chosen by taps, stands where the automatic one does.
+    // The guess itself, chosen, stands where the automatic one does.
     b.pin[i] = guess;
     CHECK(stepCell(b, p, r, c, -1, guess) && now() == unknown);
   }
@@ -878,7 +870,7 @@ int main() {
   testUndoRedo();
   testClueStates();
   testInferShapes();
-  testTapVisitsEveryPiece();
+  testTheLoopHasEverything();
   testTurnsAlwaysShow();
   testWinOnSolutionsAndNearMisses();
   testGivenShapeIsARule();

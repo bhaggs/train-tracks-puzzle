@@ -46,6 +46,12 @@ Game newGame(const Level level, const uint32_t seed) {
   return g;
 }
 
+// A tap: track on an empty square, and on any other its next step.
+bool tap(Board& b, const Puzzle& p, const int r, const int c) {
+  if (inside(p, r, c) && b.cell[cellIndex(r, c)] == kEmpty) return setCell(b, p, r, c, kTrack);
+  return stepCell(b, p, r, c, 1, kPieces[0]);
+}
+
 // CHECK flags every mark that contradicts the answer, and on the route every
 // square drawn in a shape the answer does not have: a chosen piece that is
 // not the answer's, or a join to track the answer does not make. Never an
@@ -237,7 +243,7 @@ void testHintsFinishAroundWrongTrack() {
         if (rng.below(3) == 0) {
           holdCell(g.board, p, r, c);
         } else {
-          tapCell(g.board, p, r, c);
+          tap(g.board, p, r, c);
         }
         settle(g.board, p);
       }
@@ -470,9 +476,9 @@ void testAnOpenEndLooksForRoom() {
   CHECK(ends > 50);
 }
 
-// With the board settling after every tap, as it does in play, a cycle still
-// steps through the six pieces in their fixed order and comes back round to
-// undecided: the neighbours fitting around a chosen piece never change it.
+// With the board settling after every step, as it does in play, a square still goes
+// through the six pieces once each and comes round to empty: the neighbours fitting
+// around a chosen piece never change it.
 void testACycleSurvivesSettling() {
   int cycles = 0;
   for (const Level level : kLevels3) {
@@ -491,23 +497,23 @@ void testACycleSurvivesSettling() {
         const int r = rowOf(i);
         const int c = colOf(i);
         if (g.board.cell[i] != kTrack) {
-          tapCell(g.board, p, r, c);
+          tap(g.board, p, r, c);
           settle(g.board, p);
         }
         if (g.board.pin[i] != 0) {
           g.board = before;
           continue;
         }
-        CHECK(tapCell(g.board, p, r, c));
         settle(g.board, p);
-        CHECK(g.board.pin[i] == kPinUnknown);
-        for (int k = 0; k < 6; ++k) {
-          CHECK(tapCell(g.board, p, r, c));
-          settle(g.board, p);
-          CHECK(g.board.cell[i] == kTrack && g.board.pin[i] == kPieces[k]);
+        uint8_t guess = guessPiece(g.board, p, i, probe);
+        unsigned seen = 1u << pieceIndex(guess);
+        for (int k = 0; k < 5; ++k) {
+          CHECK(turnCell(g.board, p, r, c, 1, guess, probe));
+          CHECK(g.board.cell[i] == kTrack && pieceIndex(g.board.pin[i]) >= 0);
+          seen |= 1u << pieceIndex(g.board.pin[i]);
         }
-        CHECK(tapCell(g.board, p, r, c));
-        CHECK(g.board.cell[i] == kTrack && g.board.pin[i] == kPinUnknown);
+        CHECK(seen == 0x3F);
+        CHECK(turnCell(g.board, p, r, c, 1, guess, probe) && g.board.cell[i] == kEmpty);
         ++cycles;
         g.board = before;
       }
@@ -545,9 +551,9 @@ void testCyclingBesideALineLeavesItWhole() {
         }
         if (!beside) continue;
         const Board saved = g.board;
-        for (int t = 0; t < 10 && !(t > 1 && g.board.pin[e] == kPinUnknown); ++t) {
-          tapCell(g.board, p, rowOf(e), colOf(e));
-          settle(g.board, p);
+        uint8_t guess = guessPiece(g.board, p, e, probe);
+        for (int t = 0; t < 9; ++t) {
+          CHECK(turnCell(g.board, p, rowOf(e), colOf(e), 1, guess, probe));
           uint8_t now[kMaxCells];
           inferShapes(g.board, p, now);
           for (int i = 0; i < kMaxCells; ++i) {
@@ -559,7 +565,7 @@ void testCyclingBesideALineLeavesItWhole() {
             }
           }
         }
-        CHECK(g.board.cell[e] == kTrack && g.board.pin[e] == kPinUnknown);
+        CHECK(g.board.cell[e] == kEmpty);
         ++probes;
         g.board = saved;
       }
@@ -568,9 +574,7 @@ void testCyclingBesideALineLeavesItWhole() {
   CHECK(probes > 100);
 }
 
-// A tap walks a square through all six pieces in the same order everywhere,
-// those that cannot fit included, and then back round to undecided, never to
-// empty: here a corner, where only one fits, and from a cross.
+// Every piece is reached, those that cannot fit included: here a corner, where only one does.
 void testATapReachesEverySixPieces() {
   for (uint32_t seed = 600; seed < 620; ++seed) {
     Game g = newGame(Level::Easy, seed);
@@ -583,84 +587,17 @@ void testATapReachesEverySixPieces() {
     if (corner < 0) continue;
     const int r = rowOf(corner);
     const int c = colOf(corner);
-    CHECK(tapCell(g.board, p, r, c));
-    CHECK(g.board.cell[corner] == kTrack && g.board.pin[corner] == 0);
-    for (int round = 0; round < 2; ++round) {
-      CHECK(tapCell(g.board, p, r, c));
-      CHECK(g.board.cell[corner] == kTrack && g.board.pin[corner] == kPinUnknown);
-      for (int k = 0; k < 6; ++k) {
-        CHECK(tapCell(g.board, p, r, c));
-        CHECK(g.board.cell[corner] == kTrack && g.board.pin[corner] == kPieces[k]);
-      }
-      // The second round starts from the question mark the first ends on.
-      if (round == 0) {
-        CHECK(holdCell(g.board, p, r, c) && g.board.cell[corner] == kEmpty);
-        CHECK(holdCell(g.board, p, r, c) && g.board.cell[corner] == kCross);
-      }
+    CHECK(tap(g.board, p, r, c) && g.board.cell[corner] == kTrack && g.board.pin[corner] == 0);
+    settle(g.board, p);
+    uint8_t guess = guessPiece(g.board, p, corner, probe);
+    unsigned seen = 0;
+    for (int k = 0; k < 6; ++k) {
+      CHECK(g.board.cell[corner] == kTrack && g.board.shape[corner] != 0);
+      seen |= 1u << pieceIndex(g.board.shape[corner]);
+      CHECK(turnCell(g.board, p, r, c, 1, guess, probe));
     }
-    CHECK(tapCell(g.board, p, r, c));
-    CHECK(g.board.cell[corner] == kTrack && g.board.pin[corner] == kPinUnknown);
+    CHECK(seen == 0x3F && g.board.cell[corner] == kEmpty);
   }
-}
-
-// A cycle is the same whatever happens between taps: a neighbour turned into
-// track, another square's cycle, an undo, or a piece set from outside, as
-// HINT sets one. The next tap always gives the piece after the one on show.
-void testAnInterruptedCycleReachesEveryPieceOnce() {
-  int cycles = 0;
-  for (uint32_t seed = 100; seed < 160; ++seed) {
-    const Game base = newGame(Level::Easy, seed);
-    const Puzzle& p = base.puzzle;
-    for (int i = 0; i < kMaxCells; ++i) {
-      const int r = rowOf(i);
-      const int c = colOf(i);
-      if (!inside(p, r, c) || p.given[i]) continue;
-      Game g = base;
-      int neighbour = -1;
-      int other = -1;
-      for (int d = 0; d < 4 && neighbour < 0; ++d) {
-        const int r2 = r + kDRow[d];
-        const int c2 = c + kDCol[d];
-        if (inside(p, r2, c2) && !p.given[cellIndex(r2, c2)]) neighbour = cellIndex(r2, c2);
-      }
-      for (int j = kMaxCells - 1; j >= 0 && other < 0; --j) {
-        if (inside(p, rowOf(j), colOf(j)) && !p.given[j] && j != i && j != neighbour) other = j;
-      }
-      if (neighbour < 0 || other < 0) continue;
-      CHECK(tapCell(g.board, p, r, c));
-      CHECK(tapCell(g.board, p, r, c));
-      settle(g.board, p);
-      CHECK(g.board.pin[i] == kPinUnknown);
-      for (int k = 0; k < 6; ++k) {
-        if (k % 3 == 0) {
-          tapCell(g.board, p, rowOf(neighbour), colOf(neighbour));
-        } else if (k % 3 == 1) {
-          tapCell(g.board, p, rowOf(other), colOf(other));
-          tapCell(g.board, p, rowOf(other), colOf(other));
-        } else {
-          // A move elsewhere, undone.
-          tapCell(g.board, p, rowOf(other), colOf(other));
-          CHECK(undo(g.board) == other);
-        }
-        settle(g.board, p);
-        CHECK(tapCell(g.board, p, r, c));
-        settle(g.board, p);
-        CHECK(g.board.cell[i] == kTrack && g.board.pin[i] == kPieces[k]);
-      }
-      CHECK(tapCell(g.board, p, r, c));
-      CHECK(g.board.pin[i] == kPinUnknown);
-
-      // A piece set from outside: the tap gives the one after it.
-      for (int k = 0; k < 6; ++k) {
-        setCell(g.board, p, r, c, kTrack, kPieces[k]);  // no change when already shown
-        settle(g.board, p);
-        CHECK(tapCell(g.board, p, r, c));
-        CHECK(g.board.pin[i] == (k < 5 ? kPieces[k + 1] : kPinUnknown));
-      }
-      ++cycles;
-    }
-  }
-  CHECK(cycles > 500);
 }
 
 // A piece left undecided is still track: it counts toward its line and the
@@ -685,17 +622,10 @@ void testAnUndecidedPieceIsTrack() {
     for (int i = 0; i < kMaxCells; ++i) {
       if (p.solution[i] && !p.given[i] && i != target) setCell(g.board, p, rowOf(i), colOf(i), kTrack);
     }
-    CHECK(tapCell(g.board, p, r, c));
+    CHECK(tap(g.board, p, r, c));
     uint8_t automatic[kMaxCells];
     inferShapes(g.board, p, automatic);
-    // Tap through to the undecided piece.
-    int taps = 0;
-    while (g.board.pin[target] != kPinUnknown && taps < 8) {
-      CHECK(tapCell(g.board, p, r, c));
-      ++taps;
-    }
-    CHECK(g.board.cell[target] == kTrack && g.board.pin[target] == kPinUnknown);
-    CHECK(taps == 1);  // the tap after the automatic piece
+    CHECK(setCell(g.board, p, r, c, kTrack, kPinUnknown));
     CHECK(rowCount(g.board, p, r) == p.rowClue[r] && colCount(g.board, p, c) == p.colClue[c]);
     uint8_t shapes[kMaxCells];
     inferShapes(g.board, p, shapes);
@@ -739,9 +669,8 @@ void testAnUndecidedPieceIsTrack() {
       CHECK(isSolved(p, stray, checker));
     }
 
-    // The next tap chooses a piece; undo takes back every tap on the square.
-    CHECK(tapCell(g.board, p, r, c) && g.board.cell[target] == kTrack && g.board.pin[target] != kPinUnknown &&
-          g.board.pin[target] != 0);
+    // The next step is the best guess; undo takes back every change to the square.
+    CHECK(tap(g.board, p, r, c) && g.board.cell[target] == kTrack && g.board.pin[target] == 0);
     CHECK(undo(g.board) == target && g.board.cell[target] == kEmpty);
   }
   CHECK(tried > 30);
@@ -809,7 +738,6 @@ int main() {
   testTheLastMoveIsThePlayers();
   testALineIsNotRerouted();
   testATapReachesEverySixPieces();
-  testAnInterruptedCycleReachesEveryPieceOnce();
   testACycleSurvivesSettling();
   testAnOpenEndLooksForRoom();
   testCyclingBesideALineLeavesItWhole();
